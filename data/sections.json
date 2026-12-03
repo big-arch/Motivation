@@ -3,6 +3,33 @@
   "sections": {
     "stories": [
       {
+        "title": "Tate’s Bake Shop: Kathleen King. The Baker Who Made a $500 Million Comeback (2019)",
+        "source": "How I Built This",
+        "published": "2026-12-03T05:00:00Z",
+        "lang": "en",
+        "url": "https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP8553671103.mp3",
+        "label": "Интервью",
+        "summary": "Kathleen King began selling homemade cookies at her family’s Long Island farm stand when she was 11. She went on to open her own bakery and supply gourmet shops in Manhattan. After nearly twenty years, she brought in two…"
+      },
+      {
+        "title": "PopUp Bagels: Adam Goldberg. How a Pandemic Hobby Became a $100M Business",
+        "source": "How I Built This",
+        "published": "2026-11-30T08:10:00Z",
+        "lang": "en",
+        "url": "https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP6932455514.mp3",
+        "label": "Интервью",
+        "summary": "Adam Goldberg had never worked in food when he started baking bagels with his cousin during the summer of 2020. It was supposed to be a pandemic hobby. Then friends began asking for bags, friends of friends followed, and soon…"
+      },
+      {
+        "title": "Wikipedia: Jimmy Wales. The Man Who Trusted Strangers to Build an Encyclopedia (2018)",
+        "source": "How I Built This",
+        "published": "2026-11-26T05:00:00Z",
+        "lang": "en",
+        "url": "https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP5702291377.mp3",
+        "label": "Интервью",
+        "summary": "While running an internet search business in the late 1990s, Jimmy Wales began exploring an ambitious idea: an encyclopedia built for the web. His first attempt relied on experts and moved painfully slowly. But in 2001, he…"
+      },
+      {
         "title": "How Steven Basart forced his way into Beacon Health and became its first engineer",
         "source": "Y Combinator",
         "published": "2026-11-25T06:21:58Z",
@@ -283,6 +310,32 @@
       }
     ],
     "museum": [
+      {
+        "title": "Swimwear brand Summersalt shuts down",
+        "source": "Retail Dive",
+        "published": "2026-12-01T17:03:00Z",
+        "lang": "en",
+        "url": "https://www.retaildive.com/news/dtc-swimwear-brand-summersalt-shuts-down/875998/",
+        "label": "Деловая пресса",
+        "summary": "The DTC brand, which suspended operations following a dispute with a private credit investor, warned some customers may not receive outstanding orders."
+      },
+      {
+        "title": "В США произошло крупнейшее за два года банкротство банка",
+        "source": "Коммерсантъ",
+        "published": "2026-11-28T09:34:25Z",
+        "lang": "ru",
+        "url": "https://www.kommersant.ru/doc/9145004",
+        "label": "Деловая пресса",
+        "summary": "Управление контролера денежного обращения (OCC) при Министерстве финансов США закрыло банк United Fidelity Bank, базирующийся в штате Индиана. Это крупнейшее банкротство американского банка за…"
+      },
+      {
+        "title": "В России собрались обанкротить крупного производителя овощей",
+        "source": "Лента.ру · Экономика",
+        "published": "2026-11-26T07:57:00Z",
+        "lang": "ru",
+        "url": "https://lenta.ru/news/2026/11/26/v-rossii-sobralis-obankrotit-krupnogo-proizvoditelya-ovoschey/",
+        "label": "Деловая пресса"
+      },
       {
         "title": "2 Domino’s Franchisees Just Filed for Bankruptcy. Cheap Pizza Isn’t Their Biggest Problem",
         "source": "Inc.",
@@ -583,6 +636,105 @@
     ],
     "resources": [
       {
+        "title": "How to Find Hidden Business Value Without Starting From Scratch",
+        "source": "Entrepreneur",
+        "published": "2026-12-03T03:00:00Z",
+        "lang": "en",
+        "url": "https://www.entrepreneur.com/starting-a-business/what-looks-obsolete-today-could-be-the-asset-everyone-wants/505652",
+        "label": "Практическая статья",
+        "summary": "Recognizing the value in existing assets can help entrepreneurs make smarter investments, reduce costs and uncover new opportunities for growth."
+      },
+      {
+        "title": "Your B2B Sales Team Is Missing Key Decision-Makers. Here’s How to Build Credibility and Win More Deals.",
+        "source": "Entrepreneur",
+        "published": "2026-12-03T02:00:00Z",
+        "lang": "en",
+        "url": "https://www.entrepreneur.com/building-a-business/your-b2b-sales-team-is-missing-key-decision-makers-heres-how-to-build-credibility-and-win-more-deals",
+        "label": "Практическая статья",
+        "summary": "B2B deals depend on more than your sales pitch. Here's how to build credibility with the decision-makers your sales team never reaches."
+      },
+      {
+        "title": "I Spent $1 Million on a Domain — But Not Every Premium Domain Is a Smart Business Investment. Here’s How to Tell.",
+        "source": "Entrepreneur",
+        "published": "2026-12-03T02:00:00Z",
+        "lang": "en",
+        "url": "https://www.entrepreneur.com/building-a-business/i-spent-1-million-on-a-domain-but-not-every-premium-domain-is-a-smart-business-investment-heres-how-to-tell",
+        "label": "Практическая статья",
+        "summary": "Premium domains aren't luxury purchases. They're competitive moats, and they’re quietly sitting at the center of some of the most profitable brands in the world."
+      },
+      {
+        "title": "Your Next Business Opportunity May Be in Your Own Backyard. Here’s How to Find It.",
+        "source": "Entrepreneur",
+        "published": "2026-12-02T23:00:00Z",
+        "lang": "en",
+        "url": "https://www.entrepreneur.com/starting-a-business/the-best-investment-opportunity-may-be-in-your-own-backyard/505650",
+        "label": "Практическая статья",
+        "summary": "Your local knowledge can help you uncover overlooked opportunities, gain a competitive advantage and build lasting business value."
+      },
+      {
+        "title": "How to Listen to Your Customers, According to Omar Bailey of FCTRY Lab and Ben Van Leeuwen of Van Leeuwen Ice Cream",
+        "source": "Inc.",
+        "published": "2026-12-02T01:47:47Z",
+        "lang": "en",
+        "url": "https://www.inc.com/inc-video/how-to-listen-to-your-customers-according-to-omar-bailey-of-fctry-lab-and-ben-van-leeuwen-of-van-leeuwen-ice-cream/91444818",
+        "label": "Практическая статья",
+        "summary": "Omar Bailey of FCTRY Lab and Ben Van Leeuwen of Van Leeuwen Ice Cream on the channels they use to stay close to customers, whether the product is a sneaker or a scoop."
+      },
+      {
+        "title": "Ben Van Leeuwen: The Best Collabs Start With Real Customer Buy-In. Here’s How to Get It",
+        "source": "Inc.",
+        "published": "2026-12-02T01:46:40Z",
+        "lang": "en",
+        "url": "https://www.inc.com/inc-video/ben-van-leeuwen-the-best-collabs-start-with-real-customer-buy-in-heres-how-to-get-it/91444816",
+        "label": "Практическая статья",
+        "summary": "Ben Van Leeuwen and FCTRY LAb’s Omar Bailey on why a partner has to be genuinely excited, whether it’s a celebrity or a brand."
+      },
+      {
+        "title": "Your Customers Help Make Your Business More Valuable. Here’s How to Reward Them and Build Lasting Loyalty.",
+        "source": "Entrepreneur",
+        "published": "2026-11-30T23:00:00Z",
+        "lang": "en",
+        "url": "https://www.entrepreneur.com/building-a-business/your-customers-help-make-your-business-more-valuable-heres-how-to-reward-them-and-build-lasting-loyalty",
+        "label": "Практическая статья",
+        "summary": "Customers generate valuable data every time they interact with your business. Here's why rewarding them could build trust, loyalty and a competitive advantage."
+      },
+      {
+        "title": "Your Team Keeps Asking You For Answers. Here’s How to Help Them Make Their Own Decisions.",
+        "source": "Entrepreneur",
+        "published": "2026-11-29T15:00:00Z",
+        "lang": "en",
+        "url": "https://www.entrepreneur.com/building-a-business/your-team-keeps-asking-you-for-answers-heres-how-to-help-them-make-their-own-decisions",
+        "label": "Практическая статья",
+        "summary": "As you grow, leadership becomes less about having the answers and more about knowing when your team needs direction, support or guidance."
+      },
+      {
+        "title": "Screwed up at work? Here’s how to learn from your mistake without overcorrecting",
+        "source": "Fast Company",
+        "published": "2026-11-28T06:00:00Z",
+        "lang": "en",
+        "url": "https://www.fastcompany.com/91648424/screwed-up-at-work-heres-how-to-learn-from-your-mistake-without-overcorrecting",
+        "label": "Практическая статья",
+        "summary": "Part of what separates great leaders and employees from merely good ones is the ability to learn effectively from mistakes. Often, we talk about learning from mistakes as if most people don’t.…"
+      },
+      {
+        "title": "How to Set Up AI Agents That Work Toward a Million-Dollar Business Goal Instead of Following Prompts",
+        "source": "Entrepreneur",
+        "published": "2026-11-27T20:49:43Z",
+        "lang": "en",
+        "url": "https://www.entrepreneur.com/building-a-business/the-ai-setup-so-powerful-you-give-it-a-million-dollar-goal-instead-of-a-prompt",
+        "label": "Практическая статья",
+        "summary": "A new breed of AI-powered one-person business is emerging — one that can detect problems, mobilize its own AI team and keep ambitious revenue goals on track."
+      },
+      {
+        "title": "How to Finance Your Business’s Next Stage of Growth",
+        "source": "Entrepreneur",
+        "published": "2026-11-27T18:00:00Z",
+        "lang": "en",
+        "url": "https://www.entrepreneur.com/building-a-business/how-to-finance-your-businesss-next-stage-of-growth",
+        "label": "Практическая статья",
+        "summary": "The right financing strategy funds expansion, balances risk, preserves flexibility, and establishes clear upsides for investors and the company."
+      },
+      {
         "title": "An Email Avalanche Is Coming to Your Customers on Black Friday. Here’s How to Make Sure Yours Reaches Them",
         "source": "Entrepreneur",
         "published": "2026-11-25T16:00:00Z",
@@ -638,6 +790,24 @@
       }
     ],
     "support": [
+      {
+        "title": "The Benefits of Looking Back and Looking Forward",
+        "source": "Gretchen Rubin",
+        "published": "2026-12-02T21:38:23Z",
+        "lang": "en",
+        "url": "https://gretchenrubin.com/articles/the-benefits-of-looking-back-and-looking-forward/",
+        "label": "Колонка автора",
+        "summary": "An earlier version of this article appeared January 23, 2024 What’s a “look back/look forward” exercise? It’s an annual review where you reflect on the past year’s milestones and map out…"
+      },
+      {
+        "title": "Know Nothing: Finding Openness in Uncertainty",
+        "source": "Zen Habits",
+        "published": "2026-11-27T00:00:00Z",
+        "lang": "en",
+        "url": "https://zenhabits.net/unknown/",
+        "label": "Колонка автора",
+        "summary": "By Leo Babauta The world is overwhelmed by rapid change, economic stress, wild weather, animosity towards our neighbors, and unprecedented levels of uncertainty. All of us are feeling it in our…"
+      },
       {
         "title": "How to be happier in 2027, and the Question Everyone Forgets to Ask",
         "source": "Gretchen Rubin",
