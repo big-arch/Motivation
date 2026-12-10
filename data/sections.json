@@ -3,6 +3,24 @@
   "sections": {
     "stories": [
       {
+        "title": "Lady Gaga & Atom Factory: Troy Carter. How a Down-and-Out Manager Built a Global Superstar (2017)",
+        "source": "How I Built This",
+        "published": "2026-12-10T05:00:00Z",
+        "lang": "en",
+        "url": "https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP5177502671.mp3",
+        "label": "Интервью",
+        "summary": "Troy Carter grew up dreaming of becoming a rapper, but discovered he was better at managing musicians. He helped take Lady Gaga from an unknown performer to a global star, helping shape both her music and her brand. Through his…"
+      },
+      {
+        "title": "Darn Tough: Ric Cabot. The Wild Promise That Turned a Failing Sock Mill Into a $150M/Year Business",
+        "source": "How I Built This",
+        "published": "2026-12-07T08:10:00Z",
+        "lang": "en",
+        "url": "https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP1914313317.mp3",
+        "label": "Интервью",
+        "summary": "Ric Cabot grew up surrounded by socks. His father opened a hosiery mill in Northfield, Vermont, when Ric was 13, and by the 1990s the family business was making socks for brands like Gap, Banana Republic, and J.Crew. Then, one by…"
+      },
+      {
         "title": "Tate’s Bake Shop: Kathleen King. The Baker Who Made a $500 Million Comeback (2019)",
         "source": "How I Built This",
         "published": "2026-12-03T05:00:00Z",
@@ -310,6 +328,24 @@
       }
     ],
     "museum": [
+      {
+        "title": "Vibe-coding startup Anything shuts down its AI app builder a year after reaching $100M valuation",
+        "source": "TechCrunch",
+        "published": "2026-12-06T21:42:49Z",
+        "lang": "en",
+        "url": "https://techcrunch.com/2026/12/06/vibe-coding-startup-anything-shuts-down-its-ai-app-builder-a-year-after-reaching-100m-valuation/",
+        "label": "Деловая пресса",
+        "summary": "Anything is recommending that its app-building customers migrate to rival Replit."
+      },
+      {
+        "title": "His Restaurant Empire Went Bankrupt. Now He’s Taking an AI Startup With $10K in Revenue Public at a $500M Valuation.",
+        "source": "Entrepreneur",
+        "published": "2026-12-04T14:25:00Z",
+        "lang": "en",
+        "url": "https://www.entrepreneur.com/buying-a-franchise/hes-taking-an-ai-startup-with-10k-in-revenue-public-at-a-500m-valuation",
+        "label": "Деловая пресса",
+        "summary": "Fresh off the heels of the Fat Brands bankruptcy, Andy Wiederhorn is back in the driver's seat with a new AI startup."
+      },
       {
         "title": "Swimwear brand Summersalt shuts down",
         "source": "Retail Dive",
@@ -636,6 +672,33 @@
     ],
     "resources": [
       {
+        "title": "The Insider Advantage: How to Get Ahead at Work",
+        "source": "Knowledge at Wharton",
+        "published": "2026-12-08T17:03:35Z",
+        "lang": "en",
+        "url": "https://knowledge.wharton.upenn.edu/podcast/ripple-effect/the-insider-advantage-how-to-get-ahead-at-work/",
+        "label": "Практическая статья",
+        "summary": "Matthew Bidwell, professor of management at the Wharton School, explores how workplace relationships and insider knowledge can shape career growth. … Read More"
+      },
+      {
+        "title": "Three Ways to Work With AI, and How to Choose",
+        "source": "Knowledge at Wharton",
+        "published": "2026-12-08T16:59:35Z",
+        "lang": "en",
+        "url": "https://knowledge.wharton.upenn.edu/article/three-ways-to-work-with-ai-and-how-to-choose/",
+        "label": "Практическая статья",
+        "summary": "In this Nano Tool for Leaders, Wharton’s Ethan Mollick explains how to choose the right approach to balance AI efficiency with human judgment. … Read More"
+      },
+      {
+        "title": "How to Avoid the High Costs of Traditional Business Ownership While Building a Business for Long-Term Growth",
+        "source": "Entrepreneur",
+        "published": "2026-12-05T00:00:00Z",
+        "lang": "en",
+        "url": "https://www.entrepreneur.com/building-a-business/how-to-avoid-the-high-costs-of-traditional-business-ownership-while-building-a-business-for-long-term-growth",
+        "label": "Практическая статья",
+        "summary": "As entrepreneurs rethink the cost of business ownership, leaner models offer a way to reduce financial pressure, invest strategically and build for long-term growth."
+      },
+      {
         "title": "How to Find Hidden Business Value Without Starting From Scratch",
         "source": "Entrepreneur",
         "published": "2026-12-03T03:00:00Z",
@@ -790,6 +853,15 @@
       }
     ],
     "support": [
+      {
+        "title": "The Season for Slowing Down",
+        "source": "Zen Habits",
+        "published": "2026-12-04T00:00:00Z",
+        "lang": "en",
+        "url": "https://zenhabits.net/slow-season/",
+        "label": "Колонка автора",
+        "summary": "By Leo Babauta As I write this, darkness has started to come in the middle of the afternoon, which is something that goes against every cell of my tropical body. I was raised in Guam, in the…"
+      },
       {
         "title": "The Benefits of Looking Back and Looking Forward",
         "source": "Gretchen Rubin",
