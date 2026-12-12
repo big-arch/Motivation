@@ -44,7 +44,7 @@
   const notebook = createNotebook(planner,{byId,external,studio,onPlan:task=>journey.add(task),onChange:()=>{calendar.paint();const door=document.getElementById('home-cabinet');if (door) door.innerHTML=cabinetDoor();if (route()[0]==='saved'&&!route()[1]) render();}});
   const calendar = createCabinetCalendar(planner,notebook);
   journey = createJourney({esc,icon,readState,writeState,notify,byId,moods,audio,
-    onUpdate:()=>render(),syncStep,completeStep});
+    onUpdate:()=>render(),syncStep});
   let featureDay = dateKey();
   let featureIds = coversForToday();
   let featureIndex = 0;
@@ -193,7 +193,7 @@
       : `<a href="#journey" class="button primary">Начать свой путь ${icon('arrow')}</a>
          <a class="watch-link" href="#video"><span>${icon('play')}</span>Смотреть видео</a>`;
     return `<section class="feature-slide" data-id="${id}" aria-label="Обложка журнала" aria-roledescription="карусель">
-      <img class="feature-image" src="./assets/${art}.webp" alt="" fetchpriority="high" draggable="false">
+      <img class="feature-image" data-art="${id}" src="./assets/${art}.webp" alt="" fetchpriority="high" draggable="false">
       <div class="feature-inner shell">
         <div class="feature-copy">
           <div class="eyebrow">${item ? featuredDetails[id].rubric : 'Бизнес и мотивация'}</div>
@@ -397,9 +397,9 @@
       <a href="#saved/calendar">${icon('calendar')}<span><b>Календарь</b><small>${esc(planner.dayLabel(dateKey(),{weekday:'long',day:'numeric',month:'long'}))}</small></span>${icon('arrow')}</a>
       <a href="#journey">${icon('check')}<span><b>Мой путь</b><small>Действия и результаты</small></span>${icon('arrow')}</a></div>
       <div class="section-head"><div class="section-title"><h2>Мои закладки</h2></div></div>
-      ${ids.length ? `<div class="card-grid">${ids.map(id => card(byId.get(id))).join('')}</div>` :
+      ${ids.length ? `<div class="card-grid">${ids.map(id => card(byId.get(id))).join('')}</div>` : audio.hasSaved() ? '' :
         `<div class="empty-state"><h2>Пока пусто</h2><p>Нажмите на закладку у любой истории или книги, чтобы вернуться к ней здесь.</p><a class="button secondary" href="#archive">Найти материал ${icon('arrow')}</a></div>`}
-      ${audio.savedMarkup()}<div id="saved-thoughts">${studio.shelf()}</div><div class="saved-step">${stepBox()}<a class="button primary journey-link" href="#journey">Открыть «Мой путь» ${icon('arrow')}</a></div></div>`;
+      <div id="saved-audio">${audio.savedMarkup()}</div><div id="saved-thoughts">${studio.shelf()}</div><div class="saved-step">${stepBox()}<a class="button primary journey-link" href="#journey">Открыть «Мой путь» ${icon('arrow')}</a></div></div>`;
   }
   function refreshShelf() {
     const shelf = document.getElementById('saved-thoughts');
@@ -454,6 +454,7 @@
     try {
       const [path, query='']=location.hash.slice(1).split('?');
       const [section,part='',detail='']=path.split('/').map(decodeURIComponent);
+      if (section==='main') return ['journal','',''];
       if (section==='news') return ['media','news',''];
       if (section==='video') {
         if (part==='authors') return ['media','authors',detail];
@@ -586,6 +587,10 @@
       if (section === 'media' && kind === (param || 'news')) document.getElementById('media-panel').innerHTML = media.panel(kind);
     } else {
       audio.set(kind,data);
+      const savedAudio = document.getElementById('saved-audio');
+      const resumeAudio = document.getElementById('resume-audio');
+      if (savedAudio) savedAudio.innerHTML = audio.savedMarkup();
+      if (resumeAudio && kind === 'audio') resumeAudio.innerHTML = audio.resumeMarkup();
       if (section === 'journal' && kind === 'audio') document.getElementById('home-audio').innerHTML = audio.homeAudio();
       if (section === 'media' && kind === 'audio' && ['all-audio','lectures','podcasts','audiobooks'].includes(param)) {
         document.getElementById('audio-panel').innerHTML = audio.panel(param);
@@ -598,7 +603,7 @@
     const set = savedIds();
     if (set.has(id)) set.delete(id); else set.add(id);
     const persisted = writeState('saved', [...set]);
-    if (set.has(id)) navigator.serviceWorker?.ready.then(registration=>registration.active?.postMessage({article:id})).catch(()=>{});
+    if (set.has(id)) cacheArticle(id);
     if (route()[0] === 'saved') {
       render();
       (main.querySelector('[data-save]') || main.querySelector('.empty-state a'))?.focus({preventScroll:true});
@@ -648,15 +653,15 @@
     box.replaceWith(fresh);
     if (keepFocus) fresh.querySelector(fresh.querySelector('input').readOnly ? 'button' : 'input').focus({preventScroll:true});
   }
-  function syncStep(text) {
+  function syncStep(item,{added=false}={}) {
     const log = stepLog();
     const key = dateKey();
-    if (!log[key]?.text) { log[key]={text,done:false}; writeState('steps',log); }
-  }
-  function completeStep(item) {
-    const log = stepLog();
-    const key = dateKey();
-    if (!log[key]?.text || log[key].text===item.text) { log[key]={text:item.text,done:true}; writeState('steps',log); }
+    const step = log[key];
+    if (step?.text) {
+      if (added || journey.itemForStep(step)?.id!==item.id) return;
+    } else if (!added && !item.done) return;
+    log[key]={text:item.text,done:item.done,planId:item.id};
+    writeState('steps',log);
   }
   document.getElementById('menu-items').innerHTML = Object.entries(sections).filter(([id]) => !['archive','about'].includes(id)).map(([id,[title,name]]) =>
     `<a class="link-row" href="#${id}"><strong>${esc(title)}</strong>${icon(name)}</a>`).join('');
@@ -726,7 +731,9 @@
     if (button.hasAttribute('data-shift') || button.hasAttribute('data-slide')) {
       const next=button.hasAttribute('data-slide')?Number(button.dataset.slide):(featureIndex+Number(button.dataset.shift)+featureIds.length)%featureIds.length;
       const selector=button.hasAttribute('data-slide')?`[data-slide="${next}"]`:`[data-shift="${button.dataset.shift}"]`;
-      showCover(next,selector);
+      // Keep keyboard focus on the new control without pinning the slide after a pointer click.
+      if (event.detail && next===featureIndex) button.blur();
+      showCover(next,event.detail===0?selector:undefined);
     }
     if (button.hasAttribute('data-mood') || button.hasAttribute('data-next-note')) {
       if (button.hasAttribute('data-mood')) { moodIndex = Number(button.dataset.mood); noteIndex = 0; }
@@ -769,7 +776,7 @@
     const form = event.target.closest('.step-form');
     if (!form) return;
     const log = stepLog();
-    log[form.dataset.day] = {text:form.elements.step.value,done:false};
+    log[form.dataset.day] = {text:form.elements.step.value,done:false,planId:null};
     writeState('steps',log);
   });
   document.addEventListener('submit',event => {
@@ -788,7 +795,9 @@
     const text = input.value.trim();
     if (!text) { input.value = ''; input.reportValidity(); return; }
     const done = !log[key]?.done;
-    log[key] = {text,done};
+    const linked = text===log[key]?.text && journey.itemForStep(log[key]);
+    if (linked) journey.setPlanDone(linked.id,done);
+    log[key] = {text,done,planId:linked?.id ?? null};
     const persisted = writeState('steps',log);
     refreshStep(form.closest('.step-box'),true);
     if (persisted) notify(done ? 'Шаг за сегодня отмечен' : 'Теперь шаг можно изменить');
@@ -808,7 +817,21 @@
     if (form && form.dataset.day !== dateKey()) render();
   }
   document.addEventListener('visibilitychange',refreshDay);
-  window.addEventListener('online',()=>{requested.clear();refreshDay();});
+  function retryPicture(img) {
+    if (!img.isConnected || !img.hasAttribute('data-retry-image')) return;
+    const figure=img.closest('.archive-figure');
+    if (figure) figure.hidden=false;
+    img.closest('.open-book-cover')?.querySelector('.book-art')?.remove();
+    img.hidden=false;
+    delete img.dataset.retryImage;
+    img.src=img.src;
+  }
+  window.addEventListener('online',()=>{
+    requested.clear();
+    refreshDay();
+    savedIds().forEach(cacheArticle);
+    main.querySelectorAll('img[data-retry-image]').forEach(retryPicture);
+  });
   setInterval(refreshDay,60000);
   window.addEventListener('beforeinstallprompt',event => {
     event.preventDefault(); installPrompt = event; document.querySelector('.install').hidden = false;
@@ -820,9 +843,39 @@
     document.querySelectorAll('dialog[open]').forEach(dialog=>dialog.close());
     render({focus:true});
   });
+  main.addEventListener('error',event=>{
+    const img=event.target;
+    if (!(img instanceof HTMLImageElement) || img.hasAttribute('data-retry-image')) return;
+    const figure=img.closest('.archive-figure');
+    const cover=img.closest('.open-book-cover');
+    if (!figure && !cover) return;
+    img.dataset.retryImage='';
+    // The network can return before the pending image request reports its error.
+    if (!img.dataset.retried) {
+      img.dataset.retried='1';
+      setTimeout(()=>{ if (navigator.onLine) retryPicture(img); },1500);
+    }
+    if (figure) {
+      figure.hidden=true;
+    } else {
+      const book=audio.itemById(cover.dataset.bookOpen);
+      img.hidden=true;
+      if (book) img.insertAdjacentHTML('afterend',`<span class="book-art book-focus"><small>${esc(book.author)}</small><strong>${esc(book.title)}</strong></span>`);
+    }
+  },true);
+  function cacheArticle(id) {
+    navigator.serviceWorker?.ready.then(registration=>registration.active?.postMessage({article:id})).catch(()=>{});
+  }
   render();
   feedKinds.forEach(loadFeed);
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    if (navigator.serviceWorker.controller) savedIds().forEach(cacheArticle);
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{
+      const ids=savedIds();
+      const [section,id]=route();
+      if (section==='read' && byId.has(id)) ids.add(id);
+      ids.forEach(cacheArticle);
+    });
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 })();

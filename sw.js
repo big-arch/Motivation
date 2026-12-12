@@ -1,5 +1,6 @@
 'use strict';
 
+importScripts('./js/photos.js');
 const CACHE = 'founder-shell-dev';
 const ROOT = new URL('./', self.location.href);
 const indexUrl = new URL('index.html', ROOT).href;
@@ -11,15 +12,26 @@ const assets = [
   'index.html','css/style.css','css/edition.css','js/app.js','js/content.js','js/edition.js','js/creator-edition.js','js/creator-profiles.js','js/creators.js','js/photos.js','js/news-photos.js','js/editorial-videos.js','js/video-guide.js','js/video-model-worker.js','data/video-analysis.json','js/media.js','js/journey-data.js','js/journey.js','js/audio.js','js/cards.js','js/motion.js','manifest.json','data/news.json','data/videos.json','data/audio.json','data/open-books.json',
   'css/issue.css','css/founder.css','assets/photos/stride.webp','assets/archive/mac-1.webp','js/live-sections.js','data/sections.json','data/site-status.json','js/ai-stories.js','css/cabinet.css','js/planner-data.js','js/notebook.js','js/google-calendar-config.js','js/google-calendar.js','js/calendar.js',
   ...['waymo','yandex-alice','nvidia-cuda'].map(id=>'assets/archive/'+id+'-1.webp'),
-  ...['waymo','yandex-alice','mistral-ai'].map(id=>'assets/archive/'+id+'-card.webp'),
   ...['markets','bank','trade','factory','press','office','tech','retail'].map(id=>'assets/news/'+id+'.webp'),
   ...photos.flatMap(name => ['-sm',''].map(size => 'assets/photos/' + name + size + '.webp')),
   ...fontFiles.map(name => 'assets/fonts/' + name + '.woff2'),
   ...[180,192,512].map(size => 'assets/icons/icon-' + size + '.png')
 ].map(path => new URL(path, ROOT).href);
 
+// Keep the small catalog covers offline. Full-size plates load on reading or bookmarking.
+const previews = [
+  ...Object.keys(archivePhotos).map(id => id + '-card'),
+  'patagonia-1', 'duolingo-ai-1', 'hartmann-action-1', 'linguatrip-1', 'habits-2'
+].map(name => new URL('assets/archive/' + name + '.webp', ROOT).href);
+
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(assets.map(url => new Request(url,{cache:'reload'})))).then(() => self.skipWaiting()));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll(assets.map(url => new Request(url,{cache:'reload'})));
+    // A missing illustration must not prevent an update of the application.
+    await Promise.allSettled(previews.map(url => cache.add(url)));
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('founder-shell-') && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));

@@ -4,6 +4,7 @@ function createAudioLibrary({esc, icon, external, readState, writeState, notify,
   const dock = document.getElementById('audio-dock');
   const engine = document.getElementById('audio-engine');
   const feeds = {audio:{updated:null,items:[],sources:[]}, 'open-books':{updated:null,items:[],sources:[]}};
+  const pendingCatalogs = new Set(Object.keys(feeds));
   const filters = {};
   const labels = {lectures:'Лекции', podcasts:'Подкасты', audiobooks:'Аудиокниги', 'open-books':'Открытая полка'};
   const pageSize = 9;
@@ -72,7 +73,8 @@ function createAudioLibrary({esc, icon, external, readState, writeState, notify,
   function field(key,label,options) { return `<label class="media-select"><span>${label}</span><select data-audio-field="${key}">${options}</select></label>`; }
   function savedButton(item) {
     const saved = (audioState().saved || []).includes(item.id);
-    return `<button type="button" class="round-btn save-btn audio-save" data-audio-save="${esc(item.id)}" aria-pressed="${saved}" aria-label="${saved?'Убрать из закладок':'Прослушать позже'}: ${esc(item.title)}" title="${saved?'Убрать из закладок':'Прослушать позже'}">${icon('bookmark')}</button>`;
+    const label = saved?'Убрать из закладок':'В закладки';
+    return `<button type="button" class="round-btn save-btn audio-save" data-audio-save="${esc(item.id)}" aria-pressed="${saved}" aria-label="${label}: ${esc(item.title)}" title="${label}">${icon('bookmark')}</button>`;
   }
   function progress(item) {
     const state = audioState();
@@ -131,9 +133,8 @@ function createAudioLibrary({esc, icon, external, readState, writeState, notify,
   function panel(kind) {
     currentKind = kind;
     if (kind === 'services') return servicesPanel();
-    const ready = kind === 'open-books' ? feeds['open-books'].updated !== null : feeds.audio.updated !== null;
-    if (!ready) return '<p class="secondary-copy" role="status">Загружаем каталог…</p>';
-    if (!rowsFor(kind).length) return '<p class="empty-state">Каталог временно недоступен. Прошлая подборка появится после восстановления связи.</p>';
+    if (pendingCatalogs.has(kind==='open-books'?'open-books':'audio')) return '<p class="secondary-copy" role="status">Загружаем каталог…</p>';
+    if (!rowsFor(kind).length) return '<p class="empty-state" role="status">Каталог временно недоступен. Проверьте подключение и обновите страницу.</p>';
     const state=settings(kind);
     const active=[state.topic,state.source,state.lang,state.fresh].filter(Boolean).length;
     const controls=kind==='open-books'?directory(kind)+filtersMarkup(kind):`<details class="filter-drawer" ${state.drawer?'open':''}><summary>${icon('layers')} Фильтры${active?' · '+active:''}${icon('chevron')}</summary>${filtersMarkup(kind)}${directory(kind)}</details>`;
@@ -164,7 +165,7 @@ function createAudioLibrary({esc, icon, external, readState, writeState, notify,
   function bookCard(item) {
     const reading = readingState()[item.id] || {};
     const percent = Math.max(0,Math.min(100,Number(reading.percent)||0));
-    return `<article class="open-book-card">${savedButton(item)}<button type="button" data-book-open="${esc(item.id)}" class="open-book-cover">
+    return `<article class="open-book-card">${savedButton(item)}<button type="button" data-book-open="${esc(item.id)}" class="open-book-cover" aria-label="Открыть книгу · ${esc(item.title)}">
       ${item.thumbnail?`<img src="${esc(external(item.thumbnail))}" alt="" loading="lazy" decoding="async">`:`<span class="book-art book-focus"><small>${esc(item.author)}</small><strong>${esc(item.title)}</strong></span>`}</button>
       <div class="card-meta"><span class="kind">${esc(item.topic)}</span><span>·</span><span>${item.year||'Год не указан'}</span></div><h3><button type="button" data-book-open="${esc(item.id)}">${esc(item.title)}</button></h3><p>${esc(item.author)}</p>
       ${percent?`<span class="book-percent">Прочитано ${percent}%</span>`:''}</article>`;
@@ -209,7 +210,8 @@ function createAudioLibrary({esc, icon, external, readState, writeState, notify,
     if (!dialog.open) dialog.showModal();
   }
   function persistPosition(force = false) {
-    if (!current || !Number.isFinite(engine.currentTime)) return;
+    // A restored stream reports zero until metadata arrives, including when offline.
+    if (!current || !engine.readyState || engine.ended || !Number.isFinite(engine.currentTime)) return;
     const now = Date.now();
     if (!force && now-lastPersist<5000) return;
     lastPersist = now;
@@ -304,9 +306,10 @@ function createAudioLibrary({esc, icon, external, readState, writeState, notify,
     patchAudio({saved:[...saved]});
     document.querySelectorAll(`[data-audio-save="${CSS.escape(id)}"]`).forEach(button=>{
       button.setAttribute('aria-pressed',String(saved.has(id)));
-      button.title = saved.has(id)?'Убрать из закладок':'Прослушать позже';
+      button.title = saved.has(id)?'Убрать из закладок':'В закладки';
+      button.setAttribute('aria-label',button.title+': '+findItem(id).title);
     });
-    notify(saved.has(id)?'Сохранено: вернуться можно в «Моём пути»':'Материал убран из сохранённых');
+    notify(saved.has(id)?'Материал добавлен в закладки личного кабинета':'Материал убран из сохранённых');
     onChange?.('saved');
   }
   function planItem(id,book = false) {
@@ -330,7 +333,8 @@ function createAudioLibrary({esc, icon, external, readState, writeState, notify,
     target?.querySelector(selector)?.focus({preventScroll:true});
   }
   function homeAudio() {
-    if (!allAudio().length) return '<p class="secondary-copy">Загружаем аудиотеку…</p>';
+    if (pendingCatalogs.has('audio')) return '<p class="secondary-copy">Загружаем аудиотеку…</p>';
+    if (!allAudio().length) return '<p class="secondary-copy" role="status">Аудиотека временно недоступна.</p>';
     const candidates = allAudio().filter(item=>item.kind!=='audiobooks');
     const preferred = ['BIG MONEY','How I Built This','Planet Money','TED Radio Hour'];
     const rows = preferred.map(name=>candidates.find(item=>item.source===name)).filter(Boolean);
@@ -339,18 +343,26 @@ function createAudioLibrary({esc, icon, external, readState, writeState, notify,
   }
   function savedMarkup() {
     const saved = new Set(audioState().saved || []);
+    if (!saved.size) return '';
     const rows = [...allAudio(),...feeds['open-books'].items].filter(item=>saved.has(item.id));
-    if (!rows.length) return '';
-    return `<section class="saved-audio"><div class="section-head"><div class="section-title"><h2>Сохранённое аудио и книги</h2></div></div><div class="link-list">${rows.map(item=>`<button type="button" class="link-row" ${item.embed?`data-book-open="${esc(item.id)}"`:`data-audio-open="${esc(item.id)}"`}><span><span class="row-meta">${esc(item.source)}</span><strong>${esc(item.title)}</strong></span>${icon(item.embed?'book':'play')}</button>`).join('')}</div></section>`;
+    const status = rows.length===saved.size ? '' : pendingCatalogs.size
+      ? 'Загружаем сохранённые материалы…'
+      : 'Некоторые материалы сейчас недоступны. Их закладки сохранены в этом браузере.';
+    return `<section class="saved-audio"><div class="section-head"><div class="section-title"><h2>Сохранённое аудио и книги</h2></div></div><div class="link-list">${rows.map(item=>`<button type="button" class="link-row" ${item.embed?`data-book-open="${esc(item.id)}"`:`data-audio-open="${esc(item.id)}"`}><span><span class="row-meta">${esc(item.source)}</span><strong>${esc(item.title)}</strong></span>${icon(item.embed?'book':'play')}</button>`).join('')}</div>${status?`<p class="secondary-copy" role="status">${status}</p>`:''}</section>`;
   }
   function resumeMarkup() {
     const state = audioState();
     const rows = Object.entries(state.positions || {}).filter(([,position])=>position>5).sort((a,b)=>b[1]-a[1]);
     if (!rows.length) return '<p class="secondary-copy">Начните лекцию или подкаст — здесь появится место, с которого можно продолжить.</p>';
-    return `<div class="link-list">${rows.slice(0,3).map(([key])=>{
-      const item = allAudio().find(entry=>itemKey(entry)===key || entry.chapters?.some(chapter=>chapter.id===key));
-      if (!item) return '';
-      const chapter = Math.max(0,item.chapters?.findIndex(entry=>entry.id===key) || 0);
+    if (pendingCatalogs.has('audio')) return '<p class="secondary-copy" role="status">Загружаем аудиотеку…</p>';
+    const tracks = new Map();
+    for (const item of allAudio()) {
+      if (item.chapters?.length) item.chapters.forEach((track,chapter)=>tracks.set(track.id,{item,chapter}));
+      else tracks.set(item.id,{item,chapter:0});
+    }
+    const available = rows.map(([key])=>tracks.get(key)).filter(Boolean).slice(0,3);
+    if (!available.length) return '<p class="secondary-copy">Эти записи сейчас недоступны. Позиции прослушивания сохранены.</p>';
+    return `<div class="link-list">${available.map(({item,chapter})=>{
       return `<button type="button" class="link-row" data-audio-play="${esc(item.id)}" data-audio-chapter="${chapter}"><span><span class="row-meta">Продолжить · ${esc(item.source)}</span><strong>${esc(item.chapters?.[chapter]?.title || item.title)}</strong></span>${icon('play')}</button>`;
     }).join('')}</div>`;
   }
@@ -402,7 +414,13 @@ function createAudioLibrary({esc, icon, external, readState, writeState, notify,
     else if (button.id==='audio-now' && current) openItem(current.item.id,current.chapter);
     else if (button.hasAttribute('data-audio-seek-by') && current) engine.currentTime=Math.max(0,Math.min(engine.duration||Infinity,engine.currentTime+Number(button.dataset.audioSeekBy)));
     else if (button.id==='audio-next') nextItem();
-    else if (button.id==='audio-close') { engine.pause(); engine.removeAttribute('src'); engine.load(); current=null; dock.hidden=true; document.body.classList.remove('audio-active'); }
+    else if (button.id==='audio-close') {
+      persistPosition(true);
+      current=null;
+      patchAudio({recent:null});
+      engine.pause(); engine.removeAttribute('src'); engine.load();
+      dock.hidden=true; document.body.classList.remove('audio-active');
+    }
     else if (button.hasAttribute('data-audio-topic')) changeFilter('topic',button.dataset.audioTopic,'[data-audio-topic][aria-pressed="true"]');
     else if (button.hasAttribute('data-audio-source')) { delete filters[currentKind]; changeFilter('source',button.dataset.audioSource,'[data-audio-field="source"]'); }
     else if (button.hasAttribute('data-audio-reset')) { delete filters[currentKind]; changeFilter('topic','','[data-audio-topic]'); }
@@ -450,6 +468,7 @@ function createAudioLibrary({esc, icon, external, readState, writeState, notify,
     hasSaved(){ return Boolean(audioState().saved?.length); },
     set(kind,data){
       feeds[kind]=data;
+      pendingCatalogs.delete(kind);
       const recent=audioState().recent;
       if (!current && recent?.id) {
         const item=findItem(recent.id);

@@ -1,9 +1,27 @@
-function createJourney({esc, icon, readState, writeState, notify, byId, moods, audio, onUpdate, syncStep, completeStep}) {
+function createJourney({esc, icon, readState, writeState, notify, byId, moods, audio, onUpdate, syncStep}) {
   const moodRoutes = {'Усталость':'energy','Страх старта':'start','Сомнения':'failure','Деньги':'launch','Фокус':'consistency'};
 
   function plan() {
     const value = readState('plan', []);
     return Array.isArray(value) ? value.filter(item=>item && typeof item.text==='string' && typeof item.id==='string') : [];
+  }
+  function itemForStep(step) {
+    if (!step?.text) return;
+    const matches = plan().filter(item=>item.text===step.text);
+    // Старые записи не содержат planId. При совпадении текстов у нескольких заданий не угадываем.
+    if (!Object.hasOwn(step,'planId')) return matches.length===1 ? matches[0] : undefined;
+    return matches.find(item=>item.id===step.planId);
+  }
+  function setPlanDone(id, done) {
+    const rows = plan(), item = rows.find(row=>row.id===id);
+    if (!item) return;
+    const next = done ?? !item.done;
+    if (item.done!==next) {
+      item.done=next;
+      item.completedAt=next?new Date().toISOString():'';
+      writeState('plan',rows);
+    }
+    return item;
   }
   function state() {
     const value = readState('journey', {});
@@ -29,7 +47,7 @@ function createJourney({esc, icon, readState, writeState, notify, byId, moods, a
     if (existing) { notify('Это задание уже есть в вашем плане'); return; }
     rows.unshift({id:'step-'+Date.now().toString(36),text:task.text.trim(),sourceId:task.sourceId||'',sourceTitle:task.sourceTitle||'',href:task.href||'#journey',done:false,createdAt:new Date().toISOString(),note:''});
     writeState('plan',rows);
-    syncStep?.(task.text.trim());
+    syncStep?.(rows[0],{added:true});
     notify('Задание добавлено в «Мой путь»');
     onUpdate?.();
   }
@@ -38,10 +56,13 @@ function createJourney({esc, icon, readState, writeState, notify, byId, moods, a
       <div class="practice-level"><span>Маленький шаг · 5–15 минут</span><p>${esc(action)}</p><button type="button" class="button primary" data-practice-add="${esc(item.id)}" data-action="${esc(action)}">${icon('check')} Взять в мой план</button></div>
       <div class="practice-level"><span>Шаг посложнее · на этой неделе</span><p>${esc(challenge)}</p><button type="button" class="button secondary" data-challenge-add="${esc(item.id)}" data-challenge="${esc(challenge)}">${icon('arrow')} Добавить вызов недели</button></div></section>`;
   }
-  function bookProgress(item) {
-    const value = reading()[item.id] || {};
+  function readingProgress(value) {
     const percent = Math.max(0,Math.min(100,Number(value.percent)||0));
-    const status = value.status || 'want';
+    const status = value.status || (percent===100?'done':percent?'reading':'want');
+    return {status,percent:status==='done'?100:status==='want'||percent===100?0:percent};
+  }
+  function bookProgress(item) {
+    const {percent,status} = readingProgress(reading()[item.id] || {});
     return `<section class="reading-progress-panel editorial-progress"><div><h2>Моё чтение</h2><output for="reading-${esc(item.id)}">${percent}%</output></div>
       <div class="reading-status" role="group" aria-label="Статус книги">${[['want','В планах'],['reading','Читаю'],['done','Прочитано']].map(([key,label])=>`<button type="button" class="chip" data-reading-status="${key}" data-reading-id="${esc(item.id)}" aria-pressed="${status===key}">${label}</button>`).join('')}</div>
       <label><span>Прогресс по книге</span><input id="reading-${esc(item.id)}" type="range" min="0" max="100" step="1" value="${percent}" data-reading-progress="${esc(item.id)}"></label></section>`;
@@ -89,14 +110,15 @@ function createJourney({esc, icon, readState, writeState, notify, byId, moods, a
     }).join('')}</div></section>`;
   }
   function readingBlock() {
-    const rows = Object.entries(reading()).filter(([id,value])=>byId.has(id) && value && (Number(value.percent)>0 || value.status && value.status!=='want'));
+    const rows = Object.entries(reading()).filter(([id,value])=>byId.has(id) && value)
+      .map(([id,value])=>[id,readingProgress(value)]).filter(([,value])=>value.status!=='want');
     return `<section class="journey-reading"><div class="section-head"><div class="section-title"><h2>Сейчас читаю</h2></div><a class="section-link" href="#library">Библиотека ${icon('out')}</a></div>
       ${rows.length?`<div class="link-list">${rows.slice(0,4).map(([id,value])=>{const item=byId.get(id);return `<a class="link-row" href="#read/${id}"><span><span class="row-meta">${esc(item.author)}</span><strong>${esc(item.title)}</strong><span class="secondary-copy">${Number(value.percent)||0}% · ${value.status==='done'?'Прочитано':'Читаю'}</span></span>${icon('book')}</a>`;}).join('')}</div>`:'<p class="secondary-copy">Откройте книжный конспект и отметьте «Читаю». Прогресс появится здесь.</p>'}</section>`;
   }
   function page() {
     const completed = plan().filter(item=>item.done).length;
     return `<div class="journey-dashboard"><div class="journey-top">${goalBlock()}${nextBlock()}</div>${moodBlock()}${planBlock()}
-      <div class="journey-two"><section><div class="section-head"><div class="section-title"><h2>Продолжить слушать</h2></div><a class="section-link" href="#audio">Аудиотека ${icon('out')}</a></div>${audio.resumeMarkup()}</section>${readingBlock()}</div>
+      <div class="journey-two"><section><div class="section-head"><div class="section-title"><h2>Продолжить слушать</h2></div><a class="section-link" href="#audio">Аудиотека ${icon('out')}</a></div><div id="resume-audio">${audio.resumeMarkup()}</div></section>${readingBlock()}</div>
       ${routesBlock()}<p class="journey-local">Выполнено заданий: ${completed}. Цель, заметки, маршруты и прогресс хранятся только в этом браузере.</p></div>`;
   }
   function routesPage() {
@@ -130,8 +152,8 @@ function createJourney({esc, icon, readState, writeState, notify, byId, moods, a
       return true;
     }
     if (button.hasAttribute('data-plan-toggle')) {
-      const rows = plan(); const item = rows.find(row=>row.id===button.dataset.planToggle);
-      if (item) { item.done=!item.done; item.completedAt=item.done?new Date().toISOString():''; writeState('plan',rows); if(item.done) completeStep?.(item); notify(item.done?'Шаг отмечен. Можно записать итог.':'Шаг снова в работе'); updateAndFocus(`[data-plan-toggle="${CSS.escape(item.id)}"]`); }
+      const item = setPlanDone(button.dataset.planToggle);
+      if (item) { syncStep?.(item); notify(item.done?'Шаг отмечен. Можно записать итог.':'Шаг снова в работе'); updateAndFocus(`[data-plan-toggle="${CSS.escape(item.id)}"]`); }
       return true;
     }
     if (button.hasAttribute('data-plan-remove')) {
@@ -152,7 +174,9 @@ function createJourney({esc, icon, readState, writeState, notify, byId, moods, a
     }
     if (button.hasAttribute('data-reading-status')) {
       const rows = reading(); const id = button.dataset.readingId; const status = button.dataset.readingStatus;
-      rows[id] = {...(rows[id]||{}),status,percent:status==='done'?100:Number(rows[id]?.percent)||0,updated:new Date().toISOString()};
+      const previous=rows[id]||{};
+      const lastRead=Number(previous.percent)<100 && previous.percent>0 ? Number(previous.percent) : previous.lastRead||0;
+      rows[id] = {...previous,status,lastRead,percent:status==='done'?100:status==='want'?0:lastRead,updated:new Date().toISOString()};
       writeState('reading',rows); updateAndFocus(`[data-reading-status="${status}"][data-reading-id="${CSS.escape(id)}"]`); return true;
     }
     return false;
@@ -170,8 +194,13 @@ function createJourney({esc, icon, readState, writeState, notify, byId, moods, a
     }
     if (control.matches('[data-reading-progress]')) {
       const rows = reading(); const id = control.dataset.readingProgress; const percent = Number(control.value);
-      rows[id] = {...(rows[id]||{}),percent,status:percent>=100?'done':percent>0?'reading':'want',updated:new Date().toISOString()};
-      writeState('reading',rows); control.closest('.reading-progress-panel').querySelector('output').textContent=percent+'%'; return true;
+      const status=percent>=100?'done':percent>0?'reading':'want';
+      rows[id] = {...(rows[id]||{}),percent,status,lastRead:percent===100?rows[id]?.lastRead||0:percent,updated:new Date().toISOString()};
+      writeState('reading',rows);
+      const panel=control.closest('.reading-progress-panel');
+      panel.querySelector('output').textContent=percent+'%';
+      panel.querySelectorAll('[data-reading-status]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.readingStatus===status));
+      return true;
     }
     return false;
   }
@@ -181,5 +210,5 @@ function createJourney({esc, icon, readState, writeState, notify, byId, moods, a
     if (!goal) { form.elements.goal.reportValidity(); return true; }
     writeState('journey',{...state(),goal}); notify('Цель на неделю сохранена'); onUpdate?.(); return true;
   }
-  return {add,practice,bookProgress,page,routesPage,routePage,click,input,submit};
+  return {add,itemForStep,setPlanDone,practice,bookProgress,page,routesPage,routePage,click,input,submit};
 }
