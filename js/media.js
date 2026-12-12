@@ -1,6 +1,7 @@
 function createMedia({esc, icon, external}) {
   const dialog = document.getElementById('media-dialog');
   const feeds = {};
+  const news=createNewsDesk({esc,external,icon,instant,newMark,poster,newsCredit,newsIllustration});
   const filters = {};
   const displayTime = new Intl.DateTimeFormat('ru-RU', {
     day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'
@@ -76,20 +77,20 @@ function createMedia({esc, icon, external}) {
   function filtersMarkup(kind) {
     const state = settings(kind);
     const rows = sourcesFor(kind);
-    const topics = [...new Set(rows.map(row => row.topic))];
+    const topics = [...new Set((kind==='news'?feeds.news.items:rows).map(row => row.topic))];
     const names = new Set(available(kind,true).map(row=>row.source));
     const pinned=kind==='videos' && channel;
     const platforms=[...new Set(rows.map(row=>row.platform))];
     return `<div class="media-filters"><div class="topic-row" role="group" aria-label="Тема">${['',...topics].map(t=>
       `<button type="button" class="chip" aria-pressed="${state.topic === t}" data-media-topic="${esc(t)}">${esc(t || 'Все темы')}</button>`).join('')}</div>
       <div class="media-tools">${pinned?'':field('source',kind === 'videos' ? 'Канал' : 'Редакция',option('',kind === 'videos' ? 'Все каналы' : 'Все источники',state.source)+rows.filter(s=>names.has(s.name) || s.name === state.source).map(s=>option(s.name,s.name,state.source)).join(''))}
-      ${field('lang','Язык',option('','Все языки',state.lang)+option('ru','Русский',state.lang)+option('en','Английский',state.lang))}
+      ${field('lang',kind==='news'?'Язык оригинала':'Язык',option('','Все языки',state.lang)+option('ru','Русский',state.lang)+option('en','Английский',state.lang))}
       ${kind === 'videos' && platforms.length>1 ? field('platform','Площадка',option('','Все площадки',state.platform)+platforms.map(platform=>option(platform,nameOf(platform),state.platform)).join('')) : ''}
       <label class="fresh-filter"><input type="checkbox" data-media-field="fresh"${state.fresh?' checked':''}><span>Только новое</span></label></div></div>`;
   }
   function newsIllustration(item) {
     const words=item.title.toLocaleLowerCase();
-    if (item.source==='European Central Bank') return newsPhotos.bank;
+    if (item.source==='European Central Bank' || item.source.startsWith('Банк России')) return newsPhotos.bank;
     if (/автомоб|автозавод|машиностро|кроссовер|ladа|lada|automaker|carmaker|auto industr|assembl(y|ies)/i.test(words)) return newsPhotos.factory;
     if (/акци[яйию]|бирж|индекс|обыкновенн|котиров|фьючерс|shares|stock|listing|futures|bond market|equities/i.test(words)) return newsPhotos.markets;
     if (/перевоз|контейнер|пошлин|экспорт|импорт|shipping|tariff|exports?|imports?|iron ore|customs/i.test(words)) return newsPhotos.trade;
@@ -115,6 +116,8 @@ function createMedia({esc, icon, external}) {
       ${kind === 'videos' ? `<span class="poster-play" aria-hidden="true">▶</span><span class="platform-label">${nameOf(item.platform)}${formatOf(item)==='shorts'?(item.platform==='youtube'?' · Shorts':' · Короткое'):''}${time?' · '+time:''}</span>` : ''}</span>`;
   }
   function itemCard(item,kind,index) {
+    if (kind==='news') return news.card(item);
+    if (kind==='press') return news.reference(item);
     return `<article class="media-card"><button type="button" class="media-story" data-media-open="${index}" data-kind="${kind}" aria-label="${kind === 'videos'?'Смотреть':'Открыть'} · ${esc(item.title)}">
       ${poster(item,kind)}<span class="media-byline"><span>${esc(item.source)}</span>${newMark(item,kind)}</span>${kind==='videos' && authorOf(item)?'<span class="chosen-channel">Из моих каналов</span>':''}
       <span class="media-title" lang="${item.platform==='vimeo'||item.lang==='ru'?'ru':'en'}">${esc(item.title)}</span></button>
@@ -125,8 +128,8 @@ function createMedia({esc, icon, external}) {
     const rows = available(kind);
     const count = Math.min(rows.length,state.limit);
     const indices = new Map(feeds[kind].items.map((item,i)=>[item,i]));
-    return `<div class="media-count" role="status"><strong>${kind==='videos'?'Выпуски':'Публикации'} · ${rows.length}</strong><small>Сначала свежие · время на вашем устройстве</small></div>
-      ${rows.length ? `<div class="media-grid">${rows.slice(0,count).map(item=>itemCard(item,kind,indices.get(item))).join('')}</div>` :
+    return `<div class="media-count" role="status"><strong>${kind==='videos'?'Выпуски':kind==='news'?'Статьи':'Публикации'} · ${rows.length}</strong><small>Сначала свежие · время на вашем устройстве</small></div>
+      ${rows.length ? `<div class="${kind==='press'?'link-list press-list':kind==='news'?'media-grid news-grid':'media-grid'}">${rows.slice(0,count).map(item=>itemCard(item,kind,indices.get(item))).join('')}</div>` :
         '<div class="empty-state"><p>По выбранным условиям материалов пока нет.</p><button class="button secondary" data-media-reset>Сбросить фильтры</button></div>'}
       ${count<rows.length ? `<div class="load-row"><button class="button secondary" data-media-more>Показать ещё ${Math.min(pageSize,rows.length-count)} ${icon('arrow')}</button><span>${count} из ${rows.length}</span></div>` : ''}`;
   }
@@ -156,10 +159,10 @@ function createMedia({esc, icon, external}) {
     const data = feeds.news;
     if (!data?.items?.length) return `<p class="secondary-copy">${data?'Новости временно недоступны.':'Загружаем новости…'}</p>`;
     const seen = new Set(), rows=[];
-    for (const [i,item] of data.items.entries()) {
+    for (const item of data.items) {
       if (seen.has(item.source)) continue;
       seen.add(item.source);
-      rows.push(`<article class="wire-item"><button type="button" data-media-open="${i}" data-kind="news"><span class="wire-date">${instant(item.published)} ${newMark(item,'news')}</span><strong lang="${item.lang==='ru'?'ru':'en'}">${esc(item.title)}</strong><span class="wire-source">${esc(item.source)} ${icon('arrow')}</span></button></article>`);
+      rows.push(`<article class="wire-item"><a href="${news.link(item)}"><span class="wire-date">${instant(item.published)} ${newMark(item,'news')}</span><strong>${esc(item.title)}</strong><span class="wire-source">${esc(item.source)} ${icon('arrow')}</span></a></article>`);
       if (rows.length===3) break;
     }
     return `<div class="wire-grid">${rows.join('')}</div>`;
@@ -217,7 +220,7 @@ function createMedia({esc, icon, external}) {
     if (item.platform==='youtube') connectYouTube(container.firstElementChild);
   }
   function openItem(kind, item, start = 0) {
-    if (!item) return;
+    if (!item || kind!=='videos') return;
     const url = playerUrl(item, start);
     if (youtubePlayer) destroyPlayer();
     const video = kind === 'videos';
@@ -225,12 +228,12 @@ function createMedia({esc, icon, external}) {
     videoStart=start;
     const audioId = video && creatorProfiles.find(profile=>profile.episode.id===item.id)?.audioId;
     const stage = document.getElementById('media-detail');
-    const description = video ? '<section class="video-guide" aria-label="Разбор видео"><p role="status">Загружаем материалы выпуска…</p></section>' : item.summary && item.summary !== item.title ? `<p class="detail-summary">${esc(item.summary)}</p>` : '';
-    stage.innerHTML = `${video && url ? '<div class="player-frame"></div>' : `<figure class="news-detail-visual">${poster(item,kind,true)}${newsCredit(newsIllustration(item))}</figure>`}
+    const description = '<section class="video-guide" aria-label="Разбор видео"><p role="status">Загружаем материалы выпуска…</p></section>';
+    stage.innerHTML = `${url ? '<div class="player-frame"></div>' : poster(item,kind,true)}
       ${video && url ? `<div class="player-help"><p class="player-status" role="status"></p>${item.platform==='youtube' ? `<button type="button" class="button secondary" data-video-retry>${icon('play')} Повторить в плеере</button>` : ''}</div>` : ''}
       <div class="detail-copy"><p class="media-byline">${esc(item.source)} ${newMark(item,kind)}</p><h2 id="media-detail-title">${esc(item.title)}</h2>
       <p class="media-meta">Опубликовано ${instant(item.published)} · ${esc(item.topic)}</p>${description}
-      ${audioId ? `<a class="button secondary" href="#audio/podcasts/${esc(audioId)}" data-audio-edition>${icon('audio')} Аудиоверсия этого выпуска</a>` : ''} ${video?`<button type="button" class="button secondary" data-video-note>${icon('write')} Записать вывод</button>`:''} <a class="button secondary" href="${esc(external(start ? item.url+'&t='+start+'s' : item.url))}" target="_blank" rel="noopener noreferrer">${video?'Открыть в '+nameOf(item.platform):'Читать у издателя'} ${icon('out')}</a>${item.platform==='youtube' ? `<button class="text-link related-rutube" data-related-rutube="${esc(item.topic)}">По этой теме на RUTUBE ${icon('arrow')}</button> <a class="text-link related-rutube" href="#video/without-youtube">Видео без YouTube ${icon('arrow')}</a>` : ''}</div>`;
+      ${audioId ? `<a class="button secondary" href="#audio/podcasts/${esc(audioId)}" data-audio-edition>${icon('audio')} Аудиоверсия этого выпуска</a>` : ''} ${video?`<button type="button" class="button secondary" data-video-note>${icon('write')} Записать вывод</button>`:''} <a class="button secondary" href="${esc(external(start ? item.url+'&t='+start+'s' : item.url))}" target="_blank" rel="noopener noreferrer">Открыть в ${nameOf(item.platform)} ${icon('out')}</a>${item.platform==='youtube' ? `<button class="text-link related-rutube" data-related-rutube="${esc(item.topic)}">По этой теме на RUTUBE ${icon('arrow')}</button> <a class="text-link related-rutube" href="#video/without-youtube">Видео без YouTube ${icon('arrow')}</a>` : ''}</div>`;
     dialog.dataset.playing='false';
     if (video) document.getElementById('audio-engine')?.pause();
     if (!dialog.open) dialog.showModal();
@@ -338,7 +341,7 @@ function createMedia({esc, icon, external}) {
     }
   });
   return {
-    panel, homeNews, poster, instant, duration, newMark,
+    news, panel, homeNews, poster, instant, duration, newMark,
     currentVideo:()=>openVideo,
     guideDraft:videoGuide.draft,
     openLinked() {
@@ -359,6 +362,10 @@ function createMedia({esc, icon, external}) {
         data={...data,sources:[...(data.sources||[]),...films],items:[...data.items,...editorialVideos].sort((a,b)=>b.published.localeCompare(a.published))};
         sourceAuthors=new Map((data.sources||[]).map(s=>[s.name,authorsById.get(s.creatorChannel||s.id)||(s.platform==='youtube'&&authorsByName.get(s.name))]).filter(([,profile])=>profile));
         for (const profile of creatorProfiles) if (!sourceAuthors.has(profile.name)) sourceAuthors.set(profile.name,profile);
+      }
+      if (kind==='news') {
+        feeds.press=data;
+        data=news.set(data);
       }
       feeds[kind]=data;
     }

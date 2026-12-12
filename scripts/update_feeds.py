@@ -18,6 +18,7 @@ from pathlib import Path
 from urllib.parse import urlencode, urljoin, urlsplit
 
 from video_evidence import extract as video_evidence, usable_excerpt
+from newsroom import PRESS, read_feed_body
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -138,7 +139,7 @@ class Excerpt(HTMLParser):
         return value[:limit].rsplit(" ", 1)[0].rstrip(" ,:") + "…"
 
 
-def news_entries(data: bytes, source: dict) -> list[dict]:
+def news_entries(data: bytes, source: dict, drafts=None) -> list[dict]:
     root = ET.fromstring(data)
     entries = []
     for node in root.findall("./channel/item") + root.findall(ATOM + "entry"):
@@ -150,8 +151,9 @@ def news_entries(data: bytes, source: dict) -> list[dict]:
                      node.findtext(DC + "date") or "")
         if not (url and title and date):
             continue
-        excerpt = Excerpt(node.findtext("description") or node.findtext(ATOM + "summary") or
-                          node.findtext(CONTENT + "encoded") or node.findtext(ATOM + "content") or "")
+        description = node.findtext("description") or node.findtext(ATOM + "summary") or ""
+        full = node.findtext(CONTENT + "encoded") or node.findtext(ATOM + "content") or ""
+        excerpt = Excerpt(description or full)
         thumbnail = ""
         for media in [*node.iter(MEDIA + "thumbnail"), *node.iter(MEDIA + "content"), *node.findall("enclosure")]:
             if media.tag.endswith("thumbnail") or media.get("medium") == "image" or media.get("type", "").startswith("image/") or re.search(r"\.(jpe?g|png|webp)(?:[?#]|$)", media.get("url", ""), re.I):
@@ -163,6 +165,8 @@ def news_entries(data: bytes, source: dict) -> list[dict]:
             thumbnail = public_url(content.image, url)
         entries.append({"title": title, "url": url, "published": date, "summary": excerpt.text(195),
                         "thumbnail": thumbnail or public_url(excerpt.image, url)})
+        if source["feed"] == PRESS or (drafts is not None and len(entries) <= 12):
+            read_feed_body(entries[-1], source, full or description, drafts)
     return entries
 
 
@@ -351,7 +355,7 @@ def openlibrary_entries(data: bytes, source: dict, now: str) -> list[dict]:
     return entries
 
 
-def collect(source: dict, now: str, page: int = 1) -> list[dict]:
+def collect(source: dict, now: str, page: int = 1, drafts=None) -> list[dict]:
     platform = source.get("platform")
     if platform == "youtube":
         rows = youtube_uploads(source)
@@ -372,7 +376,7 @@ def collect(source: dict, now: str, page: int = 1) -> list[dict]:
         })
         rows = openlibrary_entries(download("https://openlibrary.org/search.json?" + query), source, now)
     else:
-        rows = news_entries(download(source["feed"]), source)
+        rows = news_entries(download(source["feed"]), source, drafts)
     valid = []
     for row in rows:
         if row["title"] and row["published"] and row["published"] <= now:
@@ -386,8 +390,8 @@ def collect(source: dict, now: str, page: int = 1) -> list[dict]:
     return keep_recent_formats(unique, 6) if platform == "youtube" else unique[:6]
 
 
-def collect_source(source, now, previous):
-    rows = collect(source, now)
+def collect_source(source, now, previous, drafts=None):
+    rows = collect(source, now, drafts=drafts)
     if source.get("platform") in {"librivox", "openlibrary"}:
         # Check recent listings on every run, and explore one catalog page per UTC day.
         day = datetime.fromisoformat(now.replace("Z","+00:00")).date().toordinal()
@@ -399,7 +403,7 @@ def collect_source(source, now, previous):
         known = {row["url"]: row["published"] for row in previous.get("items", [])}
         for row in rows:
             row["published"] = known.get(row["url"], row["published"])
-    elif "feed" in source and not source.get("platform"):
+    elif "feed" in source and not source.get("platform") and source["feed"] != PRESS:
         fill_previews(rows, previous.get("items", []), source["feed"])
     return rows
 
@@ -439,7 +443,7 @@ def prior_sources(path: Path, base_url: str) -> dict:
     return result
 
 
-def refresh(kind: str, sources: list[dict], base_url: str) -> None:
+def refresh(kind: str, sources: list[dict], base_url: str, feed_text=None) -> None:
     path = ROOT / "data" / (kind + ".json")
     previous = prior_sources(path, base_url)
     seeded = {row["url"] for row in json.loads(path.read_text(encoding="utf-8-sig"))["items"]} if path.exists() else set()
@@ -447,7 +451,7 @@ def refresh(kind: str, sources: list[dict], base_url: str) -> None:
     items, directory = [], []
     successes = 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
-        pending = {pool.submit(collect_source, source, now, previous.get(source["name"], {})): source for source in sources}
+        pending = {pool.submit(collect_source, source, now, previous.get(source["name"], {}), feed_text): source for source in sources}
         for future in concurrent.futures.as_completed(pending):
             source = pending[future]
             name = source["name"]
@@ -458,7 +462,7 @@ def refresh(kind: str, sources: list[dict], base_url: str) -> None:
                     ordered = sorted(prior, key=lambda row: (row["published"], row["url"]), reverse=True)
                     window = keep_recent_formats(ordered, 24) if source.get("platform") == "youtube" else ordered[:24]
                     retained = seeded.union(row["url"] for row in window)
-                    prior = [row for row in prior if row["url"] in retained]
+                    prior = [row for row in prior if row["url"] in retained or (kind=="news" and row.get("article"))]
                 merged = {row["url"]: row for row in prior}
                 for row in incoming:
                     # Preserve fields such as the verified running time of a YouTube episode.
@@ -497,8 +501,12 @@ def refresh(kind: str, sources: list[dict], base_url: str) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--previous-url", default="")
+    parser.add_argument("--feed-text", type=Path, help="Private RSS evidence for the local model, outside the public site")
     parser.add_argument("--only", nargs="+", choices=("news", "videos", "audio", "open-books"))
     options = parser.parse_args()
     config = json.loads((ROOT / "data/sources.json").read_text(encoding="utf-8-sig"))
     for category in options.only or ("news", "videos", "audio", "open-books"):
-        refresh(category, config[category], options.previous_url)
+        drafts = {} if category == "news" and options.feed_text else None
+        refresh(category, config[category], options.previous_url, drafts)
+        if drafts is not None:
+            options.feed_text.write_text(json.dumps(drafts, ensure_ascii=False), encoding="utf8")

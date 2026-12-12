@@ -28,7 +28,7 @@ jobs:
       - name: Restore the last published edition
         run: python scripts/restore_publication.py "$RUNNER_TEMP/founder-previous/data"
       - name: Refresh news, video, audio and book catalogs using the last published snapshots as fallback
-        run: python scripts/update_feeds.py --previous-url "file://$RUNNER_TEMP/founder-previous"
+        run: python scripts/update_feeds.py --previous-url "file://$RUNNER_TEMP/founder-previous" --feed-text "$RUNNER_TEMP/news-evidence.json"
       - name: Restore published analyses
         run: python scripts/build_video_analysis.py --limit 0 --previous-url "file://$RUNNER_TEMP/founder-previous"
       - name: Select key passages for every video with source materials
@@ -45,6 +45,10 @@ jobs:
           for i in {1..30}; do curl -fsS http://127.0.0.1:11434/api/version && break || sleep 2; done
           docker exec founder-model ollama pull qwen2.5:7b
           python scripts/build_video_analysis.py --limit 8
+      - name: Prepare Russian news articles from public source material
+        timeout-minutes: 6
+        continue-on-error: true
+        run: python scripts/build_news.py --limit 4 --seconds 240 --feed-text "$RUNNER_TEMP/news-evidence.json"
       - name: Update source collections and publish freshness report
         run: python scripts/refresh_sections.py --previous-dir "$RUNNER_TEMP/founder-previous/data"
       - name: Preserve the editorial archive for the scheduled backup

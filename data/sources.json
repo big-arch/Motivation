@@ -825,6 +825,12 @@
       "lang": "ru"
     },
     {
+      "name": "Банк России · Пресс-релизы",
+      "feed": "https://www.cbr.ru/rss/RssPress",
+      "topic": "Деньги",
+      "lang": "ru"
+    },
+    {
       "name": "Банк России",
       "feed": "https://www.cbr.ru/rss/RssNews",
       "topic": "Деньги",

@@ -26,6 +26,7 @@ function createLiveSections({esc, external, icon}) {
       const time=date(item.published);
       const meta=key==='library'?'На полке с '+time:esc(item.label)+' · '+time;
       const span='<span><small class="row-meta">'+meta+' · '+esc(item.source)+'</small><strong lang="'+(item.lang==='en'?'en':'ru')+'">'+esc(item.title)+'</strong></span>';
+      if (/^[a-f0-9]{16}$/.test(item.newsId)) return '<a class="link-row" href="#news/'+item.newsId+'">'+span+icon('arrow')+'</a>';
       if(key==='library') return '<button type="button" class="link-row" data-book-open="'+esc(item.id)+'">'+span+icon('book')+'</button>';
       return '<a class="link-row" target="_blank" rel="noopener noreferrer" href="'+esc(external(item.url))+'">'+span+icon('out')+'</a>';
     }).join('')+'</div>'+(key==='journal'?'<a class="text-link" href="#archive">Все материалы '+icon('arrow')+'</a>':
@@ -36,7 +37,7 @@ function createLiveSections({esc, external, icon}) {
     if(!data) return '';
     const names={news:'Новости',videos:'Видео',audio:'Лекции, подкасты и аудиокниги','open-books':'Открытая полка'};
     const lines=Object.entries(data.catalogs).map(([key,row])=>'<li><strong>'+esc(names[key])+'</strong> · '+row.count+
-      ' материалов. Последние данные — '+(date(row.checked,true)||'—')+'. Ответили '+row.fresh+' из '+row.total+' источников.'+(row.retained.length?' Сохранена предыдущая подборка: '+esc(row.retained.join(', '))+'.':'')+'</li>');
+      ' материалов.'+(key==='news' && row.articles?' Статей в FOUNDER — '+row.articles+'.':'')+' Последние данные — '+(date(row.checked,true)||'—')+'. Ответили '+row.fresh+' из '+row.total+' источников.'+(row.retained.length?' Сохранена предыдущая подборка: '+esc(row.retained.join(', '))+'.':'')+'</li>');
     for(const row of data.editorialSources||[]) lines.push('<li><strong>'+esc(row.name)+'</strong> · '+(row.ok?'проверен ':'предыдущая успешная проверка ')+(date(row.checked,true)||'—')+'</li>');
     return '<section class="source-picks" id="publication-status"><h2>Обновления сайта</h2><p>Сборка от '+date(data.built,true)+'. Расписание — каждые шесть часов. Время показано на вашем устройстве.</p><ul>'+lines.join('')+'</ul><p>Подготовлено выжимок и разборов видео: '+data.guides+'.</p></section>';
   }

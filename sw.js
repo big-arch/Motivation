@@ -9,6 +9,7 @@ const fontFiles = ['inter-cyrillic-wght-normal','inter-latin-wght-normal',
   'playfair-display-latin-wght-normal','playfair-display-latin-wght-italic',
   'playfair-display-cyrillic-wght-normal','playfair-display-cyrillic-wght-italic'];
 const assets = [
+  'js/news.js',
   'index.html','css/style.css','css/edition.css','js/app.js','js/content.js','js/edition.js','js/creator-edition.js','js/creator-profiles.js','js/creators.js','js/photos.js','js/news-photos.js','js/editorial-videos.js','js/video-guide.js','js/video-model-worker.js','data/video-analysis.json','js/media.js','js/journey-data.js','js/journey.js','js/audio.js','js/cards.js','js/motion.js','manifest.json','data/news.json','data/videos.json','data/audio.json','data/open-books.json',
   'css/issue.css','css/founder.css','assets/photos/stride.webp','assets/archive/mac-1.webp','js/live-sections.js','data/sections.json','data/site-status.json','js/ai-stories.js','css/cabinet.css','js/planner-data.js','js/notebook.js','js/google-calendar-config.js','js/google-calendar.js','js/calendar.js',
   ...['waymo','yandex-alice','nvidia-cuda'].map(id=>'assets/archive/'+id+'-1.webp'),

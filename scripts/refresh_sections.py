@@ -3,9 +3,9 @@ import argparse
 import json
 import re
 from pathlib import Path
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from datetime import datetime, timezone
 
+from newsroom import canonical as canonical_url
 from update_feeds import ROOT, FEED_ERRORS, clean_text, download, news_entries, public_url, stamp
 
 SECTIONS = ("stories", "museum", "resources", "support")
@@ -27,13 +27,7 @@ SKIP = re.compile(r"promo code|gift guide|gifts for |exciting news:|подбор
 
 
 def canonical(url):
-    url = public_url(url)
-    if not url:
-        return ""
-    parsed = urlsplit(url)
-    query = [(k,v) for k,v in parse_qsl(parsed.query,keep_blank_values=True)
-             if not k.lower().startswith("utm_") and k.lower() not in {"fbclid","gclid","mc_cid","mc_eid"}]
-    return urlunsplit((parsed.scheme, parsed.netloc.lower(), parsed.path, urlencode(query), ""))
+    return canonical_url(public_url(url))
 
 
 def insert(groups, group, row, label):
@@ -44,6 +38,10 @@ def insert(groups, group, row, label):
         return
     item = {k:row[k] for k in ("title","source","published","lang")}
     item.update(url=url, label=label)
+    if row.get("article"):
+        item.update(newsId=row["article"]["id"], title=row["article"]["title"], lang="ru")
+    elif row.get("newsId"):
+        item["newsId"] = row["newsId"]
     summary = clean_text(row.get("summary",""), 230)
     if summary and summary != item["title"]:
         item["summary"] = summary
@@ -101,6 +99,8 @@ def refresh(data_dir, previous_dir=None):
         stats[kind] = {"count":len(feed["items"]),"checked":feed["updated"],"attempted":checked,
                        "total":len(sources),"fresh":sum(r.get("checked")==checked for r in sources),
                        "retained":[r["name"] for r in sources if r.get("checked") != checked]}
+        if kind == "news":
+            stats[kind]["articles"] = len({row["article"]["id"] for row in feed["items"] if row.get("article")})
         for row in feed["items"]:
             match = section_for(kind,row)
             if match:

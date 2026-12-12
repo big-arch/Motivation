@@ -5,6 +5,7 @@ function createNotebook(data,{byId,external,onChange,onPlan,studio}) {
   const dialog=document.getElementById('notebook-dialog');
   let query='', filter='', day='', editing=null;
   const prompts={
+    news:['Мысль по новости','Что вы хотите запомнить из этой статьи?'],
     story:['Разобрать идею','Какое решение из истории пригодится вам?'],
     failure:['Разобрать урок','Какое допущение оказалось ошибочным?'],
     book:['Записать идею','Какую мысль из книги вы сформулировали бы своими словами?'],
@@ -13,7 +14,7 @@ function createNotebook(data,{byId,external,onChange,onPlan,studio}) {
   };
   function sourceLink(origin) {
     if (!origin || typeof origin.href!=='string') return '';
-    if (/^#(?:read|audio|library|video)\//.test(origin.href)) return origin.href;
+    if (/^#(?:read|audio|library|video|news)\//.test(origin.href)) return origin.href;
     return external(origin.href);
   }
   function sourceAddress(origin) {

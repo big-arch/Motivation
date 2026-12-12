@@ -431,7 +431,12 @@
   }
   const mediaTitles = {news:'Новости',videos:'Видео',authors:'Гид по авторам','all-audio':'Аудио',lectures:'Лекции',podcasts:'Подкасты',audiobooks:'Аудиокниги',services:'Яндекс Музыка и Spotify'};
   function mediaPage(kind,handle,format) {
-    if (kind==='news') return `<div class="page-main media-page">${pageHeading('Новости','Деловая лента по времени публикации. Новое за последние сутки.')}<section id="media-panel" aria-label="Новости">${media.panel('news')}</section></div>`;
+    if (kind==='news') {
+      const links=handle==='sources';
+      return `<div class="page-main media-page">${pageHeading('Новости','')}
+        <nav class="media-tabs chips" aria-label="Новости"><a href="#news" ${links?'':'aria-current="page"'}>Читать в FOUNDER</a><a href="#news/sources" ${links?'aria-current="page"':''}>Ленты изданий</a></nav>
+        <section id="media-panel" aria-label="Новости">${media.panel(links?'press':'news')}</section></div>`;
+    }
     if (kind==='services') return `<div class="page-main media-page">${pageHeading(mediaTitles.services,'')}${audio.servicesPanel()}</div>`;
     const isVideo=kind==='videos' || kind==='authors';
     const profile=isVideo && creators.profile(handle);
@@ -455,7 +460,7 @@
       const [path, query='']=location.hash.slice(1).split('?');
       const [section,part='',detail='']=path.split('/').map(decodeURIComponent);
       if (section==='main') return ['journal','',''];
-      if (section==='news') return ['media','news',''];
+      if (section==='news') return part && part!=='sources'?['article',part,'']:['media','news',part];
       if (section==='video') {
         if (part==='authors') return ['media','authors',detail];
         const format=new URLSearchParams(query).get('format');
@@ -487,11 +492,13 @@
     const item = section === 'read' && byId.get(param);
     let nav = item ? item.section : section;
     let title = item ? item.title : sections[section]?.[0];
+    if (section==='article') { nav='news'; title=media.news.get(param)?.title || 'Новости'; }
     if (section==='library' && param==='open') title='Открытая полка';
     if (section==='media') nav=param==='news'?'news':['videos','authors'].includes(param)?'video':'audio';
     if (section==='media') title=(param==='authors' && creators.profile(subparam)?.name) || mediaTitles[param||'news'] || 'Медиа';
     let view;
     if (section === 'journal') view = home();
+    else if (section==='article') view=media.news.reader(param);
     else if (item) view = readArticle(item);
     else if (Object.hasOwn(descriptions,section)) view = catalog(section,param);
     else if (section === 'saved') {
@@ -574,7 +581,7 @@
       data={updated:null,items:[],sources:[]};
     } finally {pending.delete(kind);}
     if(data.items.length) {
-      const version=data.updated+'/'+data.items.length;
+      const version=data.updated+'/'+data.items.length+(kind==='news'?'/'+(data.edition||'')+'/'+data.items.filter(r=>r.article).length:'');
       if(loaded.get(kind)===version) return;
       loaded.set(kind,version);
     } else if(!first) return;
@@ -584,7 +591,9 @@
       media.set(kind,data);
       if (first && kind==='videos' && param==='videos') media.openLinked();
       if (section === 'journal' && kind === 'news') document.getElementById('home-news').innerHTML = media.homeNews();
-      if (section === 'media' && kind === (param || 'news')) document.getElementById('media-panel').innerHTML = media.panel(kind);
+      if (section==='article' && kind==='news' && !main.querySelector('.news-reader')) render();
+      if (kind==='news' && searchDialog.open) searchResults();
+      if (section === 'media' && kind === (param || 'news')) document.getElementById('media-panel').innerHTML = media.panel(kind==='news'&&subparam==='sources'?'press':kind);
     } else {
       audio.set(kind,data);
       const savedAudio = document.getElementById('saved-audio');
@@ -633,9 +642,11 @@
       const text = normalized([p.handle,p.name,p.headline,p.intro,p.episode.title,p.topic,p.podcast,p.format,...p.reading.map(([id])=>byId.get(id).title)].join(' '));
       return tokens.every(token => text.includes(token.replace(/^@/,'')));
     }) : [];
-    const count = suggestions.length + channels.length;
+    const news = media.news.search(tokens,normalized);
+    const count = suggestions.length + channels.length + news.length;
     const summary = tokens.length ? (count ? `Найдено · ${count}` : 'Ничего не нашлось. Попробуйте название бренда, имя автора или тему.') : 'Читают в журнале';
-    document.getElementById('search-results').innerHTML = `<p class="search-summary" role="status">${summary}</p>${suggestions.map(item =>
+    document.getElementById('search-results').innerHTML = `<p class="search-summary" role="status">${summary}</p>${news.map(item=>
+      `<a class="link-row" href="${media.news.link(item)}"><div><span class="row-meta">Новости · ${esc(item.source)}</span><strong>${esc(item.title)}</strong></div>${icon('arrow')}</a>`).join('')}${suggestions.map(item =>
       `<a class="link-row" href="#read/${item.id}"><div><span class="row-meta">${esc(item.tag)} · ${esc(item.author || item.topic)}</span><strong>${esc(item.title)}</strong></div>${icon('arrow')}</a>`).join('')}${channels.map(p=>
       `<a class="link-row" href="${creators.route(p)}"><div><span class="row-meta">Канал · ${esc(p.name)}</span><strong>${esc(p.headline)}</strong></div>${icon('arrow')}</a>`).join('')}`;
   }
@@ -686,6 +697,11 @@
       return;
     }
     if (button.hasAttribute('data-search')) return openSearch();
+    if (button.hasAttribute('data-news-note')) {
+      const item=media.news.get(button.dataset.newsNote);
+      if (item) notebook.fromMaterial({format:'news',title:item.title,author:item.source,href:media.news.link(item)});
+      return;
+    }
     if (button.hasAttribute('data-material-note')) {
       const item=byId.get(button.dataset.materialNote);
       if (item) notebook.fromMaterial({format:item.ideas?'book':item.section==='museum'?'failure':'story',title:item.title,author:item.author||'',href:'#read/'+item.id});
