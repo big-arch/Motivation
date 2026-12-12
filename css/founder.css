@@ -25,8 +25,9 @@
 #main:has(.front-cover)>:not(.front-cover) { width:min(1512px,calc(100% - 2 * var(--gutter))); margin-inline:auto; }
 .front-cover { position:relative; isolation:isolate; background:#090909; border-bottom:1px solid var(--line); }
 .feature-slide { position:relative; overflow:hidden; isolation:isolate; touch-action:pan-y pinch-zoom; }
-.feature-slide::after,.feature-image { position:absolute; inset:0; width:100%; height:100%; }
-.feature-image { z-index:-3; object-fit:cover; object-position:50% 28%; }
+.feature-slide::after,.feature-image,.stride-light { position:absolute; inset:0; width:100%; height:100%; }
+.feature-image,.stride-light { z-index:-3; object-fit:cover; object-position:50% 28%; }
+.stride-light { z-index:-2; mix-blend-mode:screen; pointer-events:none; }
 .feature-slide::after {
   content:""; z-index:-1;
   background:linear-gradient(90deg,#070708ed 0%,#070709c4 30%,#08080a0d 72%),linear-gradient(0deg,#09090b99,transparent 32%);
@@ -220,7 +221,7 @@
   .mast-tools { gap:8px; }
   .mast-inner { gap:15px; }
   .wordmark { font-size:26px; }
-  .feature-image[data-art="stride"] { object-position:65% center; }
+  .feature-image[data-art="stride"],.stride-light { object-position:65% center; }
   .spotlight-art { aspect-ratio:1.35; }
 }
 @media(max-width:1080px) {
@@ -236,7 +237,7 @@
   .top-nav a[href="#library"] { display:none; }
   .feature-inner { min-height:497px; }
   .feature-copy h1 { font-size:clamp(57px,7.8vw,73px); }
-  .feature-image[data-art="stride"] { object-position:76% center; }
+  .feature-image[data-art="stride"],.stride-light { object-position:76% center; }
   .feature-slide[data-id="stride"]::after { background:linear-gradient(90deg,#080808c2,#09090973 43%,transparent 76%),linear-gradient(0deg,#090909ac,transparent 36%); }
   .feature-copy p { font-size:15px; max-width:350px; }
   .feature-actions { gap:16px; }
@@ -275,7 +276,7 @@
   .personal { grid-template-columns:1fr; }
   .top-nav a[href="#library"] { display:none; }
   .shelf-tabs { flex-wrap:wrap; }
-  .feature-image[data-art="stride"] { object-position:79% center; }
+  .feature-image[data-art="stride"],.stride-light { object-position:79% center; }
   .feature-copy h1 { font-size:clamp(46px,8.5vw,62px); }
 }
 @media(max-width:600px) {
@@ -286,10 +287,10 @@
   .top-nav a[href="#museum"] { display:none; }
   .top-nav button { display:inline-flex; font-size:12px; }
   .feature-inner { padding:clamp(196px,50vw,290px) 0 17px; min-height:0; }
-  .feature-slide .feature-image {
+  .feature-slide .feature-image,.feature-slide .stride-light {
     width:100%; height:clamp(285px,75vw,392px); object-position:72% 35%; mask-image:none;
   }
-  .feature-image[data-art="stride"] { object-position:86% top; }
+  .feature-image[data-art="stride"],.feature-slide .stride-light { object-position:86% top; }
   .feature-slide::after,.feature-slide[data-id="stride"]::after {
     background:linear-gradient(0deg,#090909 2%,transparent 62%),linear-gradient(45deg,#090909 6%,transparent 78%);
     height:clamp(285px,75vw,392px);

@@ -53,7 +53,8 @@ self.addEventListener('fetch', event => {
         return (await cache.match(request)) || Response.error();
       }
     }));
-  } else if (url.pathname.startsWith(ROOT.pathname + 'assets/archive/') && url.pathname.endsWith('.webp')) {
+  } else if ((url.pathname.startsWith(ROOT.pathname + 'assets/archive/') && url.pathname.endsWith('.webp')) ||
+      url.pathname===ROOT.pathname+'js/stride.js' || url.pathname===ROOT.pathname+'js/vendor/three-r187.min.js') {
     event.respondWith(caches.open(CACHE).then(async cache => {
       const saved = await cache.match(request);
       if (saved) return saved;

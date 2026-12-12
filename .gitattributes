@@ -1,0 +1,2 @@
+# Preserve generated JS and the embedded GLSL source exactly as bundled.
+js/vendor/*.min.js -text -diff linguist-vendored

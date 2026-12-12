@@ -75,6 +75,50 @@ function createCoverRotation(advance) {
   let turn = null, swipe = null;
   const enabled=()=>choice==='on'||(choice!=='off'&&!preference.matches);
 
+  let lights=null;
+  async function loadLights(layer) {
+    // Show the photograph first, then check the actual GPU before downloading Three.js.
+    let gl;
+    try {
+      await layer.slide.querySelector('img').decode();
+      if (lights!==layer || !layer.active) return;
+      gl=document.createElement('canvas').getContext('webgl2',{
+        alpha:true,depth:false,antialias:false,powerPreference:'low-power'
+      });
+      if (!gl) return;
+      const {createStride}=await import('./stride.js');
+      if (lights!==layer || !layer.active || !layer.slide.isConnected) return;
+      layer.scene=createStride(layer.slide,gl);
+      layer.scene.play(true);
+    } catch {
+      // The photograph and the cover controls are independent of the light effect.
+      layer.scene?.dispose();
+    } finally {
+      if (!layer.scene) {
+        gl?.getExtension('WEBGL_lose_context')?.loseContext();
+        if (lights===layer && !layer.active) lights=null;
+      }
+    }
+  }
+  function syncLights() {
+    const slide=root?.querySelector('.feature-slide[data-id="stride"]');
+    const allowed=slide && window.WebGL2RenderingContext && window.ResizeObserver &&
+      !preference.matches && !navigator.connection?.saveData;
+    if (lights && (!allowed || lights.slide!==slide)) {
+      lights.scene?.dispose();
+      lights=null;
+    }
+    if (!allowed) return;
+    const active=enabled() && visible && !document.hidden && !document.querySelector('dialog[open]');
+    if (lights) {
+      lights.active=active;
+      lights.scene?.play(active);
+    } else if (active) {
+      lights={slide,active,scene:null};
+      loadLights(lights);
+    }
+  }
+
   function canAdvance() {
     if (!root?.isConnected || !visible || !enabled() || document.hidden || document.querySelector('dialog[open]')) return false;
     const control=root.querySelector('[data-cover-rotation]');
@@ -83,6 +127,7 @@ function createCoverRotation(advance) {
       (choice==='on' && control.matches(':hover'));
   }
   function schedule() {
+    syncLights();
     clearTimeout(timer);
     turn?.cancel();
     turn = null;
