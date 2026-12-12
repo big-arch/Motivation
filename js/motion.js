@@ -41,34 +41,80 @@ function createJournalMotion(main) {
     const intro=main.querySelector('.page-heading,.article-intro,.support-page>h1');
     animate(intro,[{transform:'translateY(7px)',opacity:.55},{transform:'none',opacity:1}],205);
   }
-  function cover() {
-    const feature=main.querySelector('.cover');
-    animate(feature?.querySelector('.cover-art'),[{opacity:.55,transform:'scale(1.018)'},{opacity:1,transform:'scale(1)'}],275);
-    animate(feature?.querySelector('.cover-content'),[{opacity:.35,transform:'translateX(7px)'},{opacity:1,transform:'none'}],200);
+  function cover(previous) {
+    const feature = main.querySelector('.feature-slide');
+    const image = feature?.querySelector('.feature-image');
+    if (!image || preference.matches || !previous) return;
+    previous.classList.add('previous-image');
+    image.after(previous);
+    const reveal = () => {
+      if (!image.isConnected || preference.matches || !previous.animate) {
+        previous.remove();
+        return;
+      }
+      const fade = previous.animate([{opacity:1}, {opacity:0}], {duration:480, easing:ease});
+      animations.add(fade);
+      const cleanup = () => { animations.delete(fade); previous.remove(); };
+      fade.finished.then(cleanup,cleanup);
+    };
+    if (image.complete) reveal();
+    else {
+      image.addEventListener('load', reveal, {once:true});
+      image.addEventListener('error', reveal, {once:true});
+    }
+    animate(feature.querySelector('.feature-copy'),[{transform:'translateX(14px)'},{transform:'none'}],340);
   }
   preference.addEventListener('change',()=>{for(const animation of animations) animation.cancel();scan();});
   return {route,cover,scan};
 }
 function createCoverRotation(advance) {
   const preference=matchMedia('(prefers-reduced-motion: reduce)');
-  const hover=matchMedia('(hover: hover)');
   let choice='';
   try {choice=localStorage.getItem('founder.cover.rotation')||'';} catch {}
-  let root=null,visible=false,timer=0;
+  let root = null, visible = false, timer = 0;
+  let turn = null, swipe = null;
   const enabled=()=>choice==='on'||(choice!=='off'&&!preference.matches);
 
   function canAdvance() {
     if (!root?.isConnected || !visible || !enabled() || document.hidden || document.querySelector('dialog[open]')) return false;
     const control=root.querySelector('[data-cover-rotation]');
     if (root.contains(document.activeElement) && !(choice==='on' && control===document.activeElement)) return false;
-    return !hover.matches || !root.matches(':hover') || (choice==='on' && control.matches(':hover'));
+    return !root.querySelector('.feature-actions:hover, .feature-controls:hover') ||
+      (choice==='on' && control.matches(':hover'));
   }
   function schedule() {
     clearTimeout(timer);
-    if (canAdvance()) timer=setTimeout(()=>{
-      if (canAdvance()) advance(document.activeElement?.hasAttribute('data-cover-rotation'));
-    },11000);
+    turn?.cancel();
+    turn = null;
+    if (!canAdvance()) return;
+    const duration = root.querySelector('[data-id="stride"]') ? 20000 : 11000;
+    const current = root.querySelector('[data-slide][aria-pressed="true"] span');
+    if (!preference.matches && current?.animate) {
+      turn = current.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],
+        {duration, easing:'linear', fill:'forwards'});
+    }
+    timer = setTimeout(() => {
+      if (canAdvance()) advance(1, document.activeElement?.hasAttribute('data-cover-rotation'));
+    }, duration);
   }
+
+  function startSwipe(event) {
+    if (!event.isPrimary || event.pointerType === 'mouse' || event.target.closest('button,a')) return;
+    swipe = {x:event.clientX, y:event.clientY, pointer:event.pointerId};
+    clearTimeout(timer);
+    turn?.pause();
+  }
+
+  function finishSwipe(event) {
+    if (swipe?.pointer !== event.pointerId) return;
+    const dx = event.clientX - swipe.x;
+    const dy = event.clientY - swipe.y;
+    swipe = null;
+    if (event.type === 'pointerup' && Math.abs(dx) > Math.max(48, Math.abs(dy) * 1.5)) {
+      advance(dx < 0 ? 1 : -1, false);
+    } else schedule();
+  }
+
   const observer='IntersectionObserver' in window?new IntersectionObserver(([entry])=>{
     if (entry.target!==root) return;
     visible=entry.isIntersecting && entry.intersectionRatio>=.25;
@@ -79,10 +125,19 @@ function createCoverRotation(advance) {
     observer?.disconnect();
     root=document.getElementById('feature');
     visible=Boolean(root&&!observer);
+    swipe = null;
     if (root) {
       observer?.observe(root);
-      root.addEventListener('pointerover',schedule);
-      root.addEventListener('pointerleave',schedule);
+      root.addEventListener('pointerdown',startSwipe);
+      root.addEventListener('pointerup',finishSwipe);
+      root.addEventListener('pointercancel',finishSwipe);
+      const hoverChange = event => {
+        if (event.pointerType === 'mouse' && event.target.closest('.feature-actions,.feature-controls')) {
+          queueMicrotask(schedule);
+        }
+      };
+      root.addEventListener('pointerover',hoverChange);
+      root.addEventListener('pointerout',hoverChange);
       root.addEventListener('focusin',schedule);
       root.addEventListener('focusout',()=>queueMicrotask(schedule));
     }
@@ -111,5 +166,6 @@ function createCoverRotation(advance) {
   });
   document.addEventListener('visibilitychange',schedule);
   document.addEventListener('close',schedule,true);
+  document.addEventListener('toggle',event=>{if(event.target.tagName==='DIALOG') schedule();},true);
   return {enabled,toggle,mount,schedule};
 }

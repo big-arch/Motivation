@@ -18,11 +18,13 @@
     library: 'Короткие конспекты книг о работе, деньгах и мышлении. В каждом есть главные мысли и одно упражнение.',
     archive: 'Все истории, разборы и книжные конспекты журнала.'
   };
-  const featureIds = ['waymo','patagonia','yandex-alice','nike','nvidia-cuda','kodak'];
   const featuredDetails = {
-    waymo:['Бизнес и ИИ','Сан-Франциско, США'], patagonia:['История номера','Фицрой, Аргентина'],
-    'yandex-alice':['Бизнес и ИИ','Санкт-Петербург, Россия'], nike:['Из архива брендов','Орегон, США'],
-    'nvidia-cuda':['Бизнес и ИИ','Тайбэй, Тайвань'], kodak:['Музей провалов','Рочестер, США']
+    patagonia: {rubric:'История бренда', intro:'Как увлечение скалолаза стало бизнесом, который направляет прибыль на защиту природы.'},
+    waymo: {rubric:'Бизнес и ИИ', intro:'Как команда Waymo открывала сервис беспилотных такси по одному городу.'},
+    nike: {rubric:'История бренда', intro:'Как кухонный прибор помог тренеру из Орегона придумать новую подошву для бегунов.'},
+    'nvidia-cuda': {rubric:'Бизнес и ИИ', intro:'Почему при выборе следующего ускорителя компании учитывают годы работы своих программистов.'},
+    kodak: {rubric:'Музей провалов', intro:'Компания изобрела цифровую камеру. Почему этого оказалось мало, когда мир перестал покупать плёнку?'},
+    'yandex-alice': {rubric:'Бизнес и ИИ', intro:'Что меняется в продукте, когда голосового помощника просят рассуждать и учитывать контекст беседы.'}
   };
   const storageKeys = {saved:'founder.saved.v1', steps:'founder.steps.v1', thoughts:'founder.thoughts.v1',
     plan:'founder.plan.v1', journey:'founder.journey.v1', reading:'founder.reading.v1', audio:'founder.audio.v1'};
@@ -44,8 +46,12 @@
   journey = createJourney({esc,icon,readState,writeState,notify,byId,moods,audio,
     onUpdate:()=>render(),syncStep,completeStep});
   let featureDay = dateKey();
-  let featureIndex = dailyCoverIndex();
-  const rotation = createCoverRotation(keepFocus=>showCover((featureIndex+1)%featureIds.length,keepFocus?'[data-cover-rotation]':undefined));
+  let featureIds = coversForToday();
+  let featureIndex = 0;
+  const rotation = createCoverRotation((direction,keepFocus) => {
+    const next = (featureIndex + direction + featureIds.length) % featureIds.length;
+    showCover(next, keepFocus ? '[data-cover-rotation]' : undefined);
+  });
   let moodIndex = 0;
   let noteIndex = 0;
   let toastTimer;
@@ -130,6 +136,9 @@
     return `<button class="${cls}" data-save="${item.id}" aria-pressed="${saved}" aria-label="${label}: ${esc(item.title)}" title="${label}">${icon('bookmark')}${large ? `<span>${saved ? 'В закладках' : 'В закладки'}</span>` : ''}</button>`;
   }
   function visual(item, coverArt = false) {
+    if (!coverArt && ['mac','patagonia','duolingo-ai','hartmann-action','linguatrip','nvidia-cuda'].includes(item.id)) {
+      return `<img class="card-art" data-portrait="${item.id}" src="./assets/archive/${item.id}-1.webp" alt="" loading="lazy" decoding="async">`;
+    }
     if (!coverArt && archivePhotos[item.id]) {
       return `<img class="card-art" src="./assets/archive/${item.id}-card.webp" alt="" loading="lazy" decoding="async">`;
     }
@@ -155,37 +164,53 @@
     const start=(Math.floor(Date.parse(featureDay+'T12:00:00Z')/86400000)*count)%values.length;
     return Array.from({length:Math.min(count,values.length)},(_,i)=>values[(start+i)%values.length]);
   }
-  function dailyCoverIndex() {
-    return Math.floor(Date.parse(featureDay+'T12:00:00Z')/86400000)%featureIds.length;
+  function coversForToday() {
+    const stories = Object.keys(featuredDetails);
+    const first = dailySelection(stories, 1)[0];
+    const index = stories.indexOf(first);
+    return ['stride', ...stories.slice(index), ...stories.slice(0, index)];
   }
-  function showCover(index,focusSelector) {
-    const root=document.getElementById('feature');
-    if (!root) return;
-    featureIndex=index;
-    root.innerHTML=cover();
-    motion.cover();
+
+  function showCover(index, focusSelector) {
+    const root = document.getElementById('feature');
+    if (!root || featureIndex === index) return;
+    const oldImage = root.querySelector('.feature-image');
+    featureIndex = index;
+    root.innerHTML = cover();
+    motion.cover(oldImage);
     if (focusSelector) root.querySelector(focusSelector)?.focus({preventScroll:true});
     rotation.schedule();
   }
+
   function cover() {
     const id = featureIds[featureIndex];
     const item = byId.get(id);
-    const [rubric, place] = featuredDetails[id];
-    const documentary=!item.image;
-    const filename=documentary?`./assets/archive/${id}-1`:`./assets/photos/${item.image}`;
-    const alt=documentary?archivePhotos[id][0].caption:item.alt;
-    const sources=documentary?'':`srcset="${filename}-sm.webp 800w, ${filename}.webp ${id==='patagonia'?2048:1440}w" sizes="(max-width: 820px) 96vw, 70vw"`;
-    return `<section class="cover" data-id="${id}" aria-label="Материалы номера" aria-roledescription="карусель">
-      <img class="cover-art" alt="${esc(alt)}" src="${filename}.webp" ${sources} fetchpriority="high">
-      <div class="cover-shade"></div>${saveButton(item)}
-      <div class="cover-content"><div class="rubric">${rubric}</div>
-        <h1>${esc(item.cover[0].slice(0,-1))}<span class="title-dot">.</span><em>${esc(item.cover[1])}</em></h1>
-        <p class="cover-dek">${esc(item.intro)}</p>
-        <div class="cover-actions"><a href="#read/${id}" class="button primary">Читать историю ${icon('arrow')}</a>${readTime(item,true)}</div>
-      </div>
-      <div class="cover-foot"><div class="slide-meter"><span class="folio-count"><b>0${featureIndex+1}</b><span> / ${String(featureIds.length).padStart(2,'0')}</span></span>
-        <div class="slide-tabs" role="group" aria-label="Выбрать материал">${featureIds.map((key,n) => `<button class="slide-tab" data-slide="${n}" aria-label="Показать материал ${n+1}: ${esc(byId.get(key).title)}" aria-pressed="${n === featureIndex}"></button>`).join('')}</div></div>
-        <div class="cover-paging"><button type="button" class="round-btn cover-rotation" data-cover-rotation aria-label="${rotation.enabled()?'Приостановить автосмену обложки':'Включить автосмену обложки'}" title="${rotation.enabled()?'Пауза':'Автосмена'}">${icon(rotation.enabled()?'pause':'play')}</button><span class="cover-location">${icon('pin')}${place}</span><button class="round-btn" data-shift="-1" aria-label="Предыдущая история">${icon('back')}</button><button class="round-btn" data-shift="1" aria-label="Следующая история">${icon('arrow')}</button></div>
+    const art = !item ? 'photos/stride' : item.image ? 'photos/' + item.image : 'archive/' + id + '-1';
+    const headline = item ? item.cover : ['Думай шире.', 'Действуй.'];
+    const description = item ? featuredDetails[id].intro : 'Истории предпринимателей, разборы ошибок и идеи, которые помогут развивать своё дело.';
+    const action = item
+      ? `<a href="#read/${id}" class="button primary">${item.section==='museum'?'Читать разбор':'Читать историю'} ${icon('arrow')}</a>${saveButton(item)}${readTime(item)}`
+      : `<a href="#journey" class="button primary">Начать свой путь ${icon('arrow')}</a>
+         <a class="watch-link" href="#video"><span>${icon('play')}</span>Смотреть видео</a>`;
+    return `<section class="feature-slide" data-id="${id}" aria-label="Обложка журнала" aria-roledescription="карусель">
+      <img class="feature-image" src="./assets/${art}.webp" alt="" fetchpriority="high" draggable="false">
+      <div class="feature-inner shell">
+        <div class="feature-copy">
+          <div class="eyebrow">${item ? featuredDetails[id].rubric : 'Бизнес и мотивация'}</div>
+          <h1>${esc(headline[0])}<em>${esc(headline[1])}</em></h1>
+          <p>${esc(description)}</p>
+          <div class="feature-actions">${action}</div>
+        </div>
+        <div class="feature-controls">
+          <button type="button" class="round-btn" data-shift="-1" aria-label="Предыдущая обложка">${icon('back')}</button>
+          <button type="button" class="round-btn" data-shift="1" aria-label="Следующая обложка">${icon('arrow')}</button>
+          <div class="issue-meter" role="group" aria-label="Выбрать обложку">
+            <span>0${featureIndex+1}</span>
+            <div class="issue-track">${featureIds.map((key,n) => `<button type="button" data-slide="${n}" aria-label="${esc(byId.get(key)?.title || 'Бизнес и мотивация')}" aria-pressed="${n===featureIndex}"><span></span></button>`).join('')}</div>
+            <span>0${featureIds.length}</span>
+          </div>
+          <button type="button" class="play-toggle" data-cover-rotation aria-label="${rotation.enabled()?'Приостановить автосмену обложки':'Включить автосмену обложки'}">${icon(rotation.enabled()?'pause':'play')}</button>
+        </div>
       </div></section>`;
   }
   function stepBox() {
@@ -214,21 +239,71 @@
         <a href="#journey">${icon('check')}<span>Мой путь</span>${icon('chevron')}</a>
       </nav><div class="door-foot"><button class="button" type="button" data-entry-new="note">${icon('plus')} Новая запись</button><a href="#saved">Моя полка ${icon('arrow')}</a></div></aside>`;
   }
+  // Each tab links to the corresponding full catalog.
+  const focusTopics = {
+    picks: ['Все', 'archive'],
+    stories: ['Истории', 'stories'],
+    ai: ['Бизнес и ИИ', 'stories/ИИ'],
+    museum: ['Провалы', 'museum'],
+    library: ['Книги', 'library']
+  };
+  let focusTopic = 'picks';
+
+  function focusCards() {
+    const sets = {
+      stories: ['mac','linguatrip','patagonia','nike','youdo','ferrari','toyota','starbucks'],
+      ai: aiStories.map(item=>item.id),
+      museum: ['kodak','wework','concorde','polaroid','delorean','saab','panam','blackberry'],
+      library: items.filter(item=>item.section==='library').map(item=>item.id)
+    };
+    const picks = ['mac', 'nike', 'nvidia-cuda', 'kodak'];
+    const selection = focusTopic === 'picks' ? picks : dailySelection(sets[focusTopic], 4);
+    return selection.map(id => {
+      const item = byId.get(id);
+      const label = item.topic==='ИИ' ? 'Бизнес и ИИ' : sections[item.section][0];
+      const image = visual(item, ['nike','kodak','wework','habits'].includes(id));
+      return `<article class="spotlight" data-story="${id}">
+        <a href="#read/${id}" class="spotlight-link">
+          <div class="spotlight-art">${image}<span>${esc(label)}</span></div>
+          <h3>${esc(item.title)}</h3>
+        </a>
+        ${saveButton(item)}${readTime(item,true)}
+      </article>`;
+    }).join('');
+  }
+
+  function focusShelf() {
+    return `<section class="front-shelf" aria-labelledby="focus-title">
+      <div class="shelf-head">
+        <h2 id="focus-title">В фокусе</h2>
+        <div class="shelf-tabs" role="group" aria-label="Темы подборки">
+          ${Object.entries(focusTopics).map(([key,[label]])=>`<button type="button" data-focus-topic="${key}" aria-pressed="${key===focusTopic}">${label}</button>`).join('')}
+        </div>
+        <a class="section-link" href="#${focusTopics[focusTopic][1]}">Все материалы ${icon('out')}</a>
+      </div>
+      <div class="spotlight-grid" aria-live="polite">${focusCards()}</div>
+    </section>`;
+  }
+
   function home() {
-    const now=new Date();
-    const date=now.toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'}).replace(/\s?г\.$/,'');
-    return `<div class="topline"><span><i class="folio-diamond"></i>Независимый бизнес-журнал</span><time datetime="${dateKey(now)}">${esc(date)}</time></div>
-      <div class="issue-opening"><div id="feature">${cover()}</div>
-      <section class="home-wire" aria-label="Последние новости"><div class="wire-heading"><h2>Новости</h2><a class="section-link" href="#news">Вся лента ${icon('arrow')}</a></div><div id="home-news">${media.homeNews()}</div></section>
-      <div id="home-cabinet">${cabinetDoor()}</div></div>
-      <section class="home-section" id="home-players" tabindex="-1"><div class="section-head"><div class="section-title"><h2>Подкасты на площадках</h2></div><a class="section-link" href="#audio">Всё аудио ${icon('arrow')}</a></div>${audio.homeServices()}</section>
+    return `<div class="front-cover">
+        <div id="feature">${cover()}</div>
+        <div class="daily-anchor shell">
+          <button class="daily-note" data-daily-card aria-label="Оформить мысль дня как карточку. ${esc(dailyNote()[0])}">
+            <span>${icon('quote')} Мысль дня ${icon('out')}</span>
+            <strong>${esc(dailyNote()[0])}</strong>
+          </button>
+        </div>
+      </div>
+      ${focusShelf()}
+      <section class="home-section home-wire">${sectionHead('Новости','Вся лента','news')}<div id="home-news">${media.homeNews()}</div></section>
+      <section class="home-section personal"><div id="home-cabinet">${cabinetDoor()}</div>${stepBox()}</section>
       <section class="home-section home-ai">${sectionHead('Как строят бизнес с ИИ','Все истории об ИИ','stories/'+encodeURIComponent('ИИ'))}
         <div class="card-grid">${dailySelection(aiStories,3).map(item=>card(item)).join('')}</div></section>
-      <section class="home-section home-picks">${sectionHead('Выбор редакции','Все материалы','archive',true)}
-        <div class="card-grid">${['stories','museum','library'].map(section=>card(dailySelection(items.filter(i=>i.section===section),1)[0])).join('')}</div></section>
+      <section class="home-section" id="home-players" tabindex="-1">${sectionHead('Подкасты на площадках','Всё аудио','audio')}${audio.homeServices()}</section>
+      <section class="home-section home-picks">${sectionHead('Выбор редакции','Все материалы','archive')}
+        <div class="card-grid">${['stories','museum','library'].map(section=>card(dailySelection(items.filter(i=>i.section===section && !['mac','nike','nvidia-cuda','kodak'].includes(i.id)),1)[0])).join('')}</div></section>
       ${live.slot('journal')}
-      <div class="home-section personal"><section class="thought"><div class="panel-label">${icon('sun')} Мысль дня</div><blockquote>${esc(dailyNote()[0])}</blockquote>
-        <div class="thought-actions"><button class="text-link" data-daily-card>${icon('layers')} Карточка мысли</button><a href="#support" class="text-link">К точке опоры ${icon('arrow')}</a></div></section>${stepBox()}</div>
       <section class="home-section">${sectionHead('Авторы в эфире','Мои 16 каналов','video/channels')}${creators.home(dailySelection(creatorProfiles,3))}</section>
       <section class="home-section home-audio">${sectionHead('Слушать в журнале','Всё аудио','audio')}<div id="home-audio">${audio.homeAudio()}</div></section>`;
   }
@@ -253,8 +328,11 @@
     const shown = selected ? base.filter(item => labelFor(item) === selected) : base;
     return `<div class="page-main">${pageHeading(sections[section][0],descriptions[section])}${section==='library'?libraryTabs():''}
       <nav class="chips" aria-label="Фильтр материалов">${['',...tags].map(tag => `<a class="chip" href="#${section}${tag ? '/' + encodeURIComponent(tag) : ''}" ${tag === selected ? 'aria-current="page"' : ''}>${esc(tag || 'Все')}</a>`).join('')}</nav>
-      ${selected?'':live.slot(section)}
-      <div class="catalog-results"><p class="catalog-count" role="status">Материалов · ${shown.length}${selected ? ' из '+base.length : ''}</p><div class="card-grid">${shown.map(item => card(item)).join('')}</div></div></div>`;
+      <div class="catalog-results"><div class="catalog-toolbar">
+        <p class="catalog-count" role="status">Материалов · ${shown.length}${selected ? ' из '+base.length : ''}</p>
+        ${selected ? '' : '<button class="text-link" type="button" data-browse-sources>К поступлениям '+icon('arrow')+'</button>'}
+      </div><div class="card-grid">${shown.map(item => card(item)).join('')}</div></div>
+      ${selected?'':live.slot(section)}</div>`;
   }
   const originalTakeaways = {
     patagonia:'Вернитесь туда, где пользуются вашим продуктом. Какой след он оставляет после покупки?',
@@ -461,7 +539,7 @@
       if (nav === link.dataset.nav) link.setAttribute('aria-current','page');
       else link.removeAttribute('aria-current');
     });
-    document.querySelector('[data-menu]').toggleAttribute('data-active', !['journal','library','journey','saved'].includes(nav));
+    document.querySelector('.mobile-menu').toggleAttribute('data-active', !['journal','library','journey','saved'].includes(nav));
     document.querySelector('.saved-dot').hidden = !savedIds().size && !audio.hasSaved();
     if (section==='journal' && param==='players') { const players=document.getElementById('home-players');players.scrollIntoView();if (focus) players.focus({preventScroll:true}); }
     else if (focus) {
@@ -622,6 +700,26 @@
     if (journey.click(button)) return;
     if (button.hasAttribute('data-menu')) return menuDialog.showModal();
     if (button.hasAttribute('data-save')) return toggleSave(button.dataset.save,button);
+    if (button.hasAttribute('data-browse-sources')) {
+      const sources = main.querySelector('[data-live-section] h2');
+      if (sources) {
+        sources.tabIndex = -1;
+        sources.focus({preventScroll:true});
+        sources.scrollIntoView({block:'start'});
+      } else notify('Подборка пока недоступна. Попробуйте позже.');
+      return;
+    }
+    if (button.hasAttribute('data-focus-topic')) {
+      if (button.dataset.focusTopic === focusTopic) return;
+      focusTopic = button.dataset.focusTopic;
+      const shelf = button.closest('.front-shelf');
+      for (const tab of shelf.querySelectorAll('[data-focus-topic]')) {
+        tab.setAttribute('aria-pressed', tab === button);
+      }
+      shelf.querySelector('.section-link').hash = focusTopics[focusTopic][1];
+      shelf.querySelector('.spotlight-grid').innerHTML = focusCards();
+      return;
+    }
     if (button.hasAttribute('data-cover-rotation')) {
       rotation.toggle(); return;
     }
@@ -705,7 +803,7 @@
     if (!document.querySelector('dialog[open]')) {
       for (const kind of feedKinds) if(Date.now()-(requested.get(kind)||0)>=30*60000) loadFeed(kind);
     }
-    if (dateKey()!==featureDay) { featureDay=dateKey();featureIndex=dailyCoverIndex();if (route()[0]==='journal') {render();return;} }
+    if (dateKey()!==featureDay) { featureDay=dateKey();featureIds=coversForToday();featureIndex=1;if (route()[0]==='journal') {render();return;} }
     const form = main.querySelector('.step-form');
     if (form && form.dataset.day !== dateKey()) render();
   }

@@ -1,28 +1,6 @@
-/* The masthead carries the reading formats on phones as well as on the full edition. */
-.top-nav {gap:clamp(13px,1.6vw,29px)}
-.nav-museum-tail {margin-inline-start:.24em}
-.mast-inner {gap:clamp(12px,1.5vw,25px)}
-.mast-tools .top-saved {display:inline-flex;width:auto;min-height:38px;height:auto;padding:8px 13px;gap:7px;border:1px solid #d5b378;border-radius:5px;background:#ead1a1;color:#28251c}
-.mast-tools .top-saved:hover,.mast-tools .top-saved[aria-current] {background:#f4dcae;color:#211f19}
-.top-saved .cab-nav-name {display:inline;font-size:13px;font-weight:700}
-.mast-tools .top-saved .icon {width:17px;height:17px}
-.mast-tools .top-saved .saved-dot {width:5px;height:5px;background:#615337;top:4px;right:4px}
-.issue-opening {display:grid;grid-template-columns:minmax(0,2.6fr) minmax(240px,1fr);grid-template-areas:"cover desk" "wire wire";gap:clamp(14px,1.75vw,26px)}
-#feature {grid-area:cover;min-width:0}
-.issue-opening .cover {height:100%;min-height:clamp(418px,33.5vw,500px);--pad:clamp(24px,3.4vw,52px)}
-.issue-opening .cover h1 {font-size:clamp(50px,5.3vw,82px)}
-.issue-opening .cover em {max-width:16ch}
-.issue-opening .cover-dek {max-width:min(88%,39ch)}
-.issue-opening .cover-art {width:88%}
-.issue-opening .cover[data-id="waymo"] .cover-art {object-position:55% 59%}
-.issue-opening .cover[data-id="nvidia-cuda"] .cover-art {object-position:64% 35%}
-.issue-opening .cover[data-id="yandex-alice"] .cover-art {object-position:70% 53%}
-.cover-paging .cover-location {order:-1}
-.slide-tabs {gap:3px}
-.slide-tab {width:clamp(12px,1.4vw,22px)}
-#home-cabinet {grid-area:desk;min-width:0}
+#home-cabinet {min-width:0}
 .cabinet-door {height:100%;display:flex;flex-direction:column;padding:clamp(20px,2.4vw,37px);border:1px solid #62664b;border-radius:10px;background:#343b2d;color:#f5f0da}
-.door-top,.door-links a,.door-foot,.door-foot a,.wire-heading,.wire-date,.wire-source,.service-top,.service-actions,.service-actions>*,.entry-origin,.channel-focus,.chosen-directory summary,.filter-drawer>summary {display:flex;align-items:center}
+.door-top,.door-links a,.door-foot,.door-foot a,.wire-date,.wire-source,.service-top,.service-actions,.service-actions>*,.entry-origin,.channel-focus,.chosen-directory summary,.filter-drawer>summary {display:flex;align-items:center}
 .door-top {gap:10px;font-size:12px;color:#dedfbb}
 .door-emblem {width:33px;height:33px;display:grid;place-items:center;border:1px solid #7a8062;border-radius:50%}
 .door-emblem .icon {width:18px;height:18px}
@@ -39,9 +17,6 @@
 .door-foot .button {background:#ead5a7;color:#29291f;border-color:transparent;padding:7px 12px;min-height:36px}
 .door-foot a {gap:4px;min-height:36px;color:#f0e6c6;font-size:12px}
 .door-foot a .icon,.service-actions .icon,.wire-source .icon,.entry-origin .icon {width:15px;height:15px}
-.home-wire {grid-area:wire;min-width:0;border-top:1px solid #76705d;border-bottom:1px solid var(--line);padding:12px 0 19px}
-.wire-heading {justify-content:space-between;gap:12px;margin-bottom:10px}
-.wire-heading h2 {margin:0;font-size:clamp(27px,2.5vw,40px);line-height:1.08;letter-spacing:-.047em}
 .wire-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .wire-item {min-width:0;border-right:1px solid var(--line);padding-inline:clamp(13px,2vw,30px)}
 .wire-item:first-child {padding-left:0}
@@ -115,32 +90,12 @@
 .entry-origin:hover {text-decoration:underline}
 .article-response {display:flex;gap:9px;flex-wrap:wrap;align-items:center;justify-content:center}
 .article-intro .article-response .button {margin:0}
-@media(max-width:1150px){
-  .mast-inner {gap:13px}.top-nav {gap:13px}.top-nav a {font-size:12px}
-  .mast-tools .support-link {padding-inline:7px;margin-left:4px}
-  .issue-opening {grid-template-columns:minmax(0,2.25fr) minmax(219px,1fr)}
-  .cover-location {display:none}
-}
-@media(min-width:601px) and (max-width:950px){
-  .mast-tools .support-link span {display:none}
-  .mast-tools .support-link {width:34px;justify-content:center}
-}
 @media(max-width:850px){
-  .mast-inner {display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:0 8px;height:auto;padding-top:9px}
-  .mast-tools {grid-column:2;grid-row:1;justify-self:end}
-  .top-nav {display:flex;grid-row:2;grid-column:1/-1;gap:clamp(16px,3.5vw,30px);margin-top:4px;overflow:auto;scrollbar-width:none}
-  .top-nav::-webkit-scrollbar {display:none}
-  .top-nav a {min-height:39px;flex:none}
-  .top-nav a[aria-current]::after {bottom:0}
   .cabinet-door {padding:20px}
   .cabinet-door h2 {font-size:34px}
-  .issue-opening .cover {--pad:23px;min-height:393px}
-  .issue-opening .cover h1 {font-size:54px}
-  .issue-opening .cover-dek {max-width:33ch}
   .cab-portals {gap:7px}
 }
 @media(max-width:700px){
-  .issue-opening {grid-template-columns:minmax(0,1fr);grid-template-areas:"cover" "wire" "desk";gap:18px}
   .cabinet-door {display:grid;grid-template-columns:1fr 1fr;gap:4px 17px}
   .door-top {grid-column:1/-1}.door-emblem {width:27px;height:27px}
   .cabinet-door h2 {margin:5px 0}.cabinet-door>p {grid-column:1;margin:0}
@@ -151,23 +106,10 @@
   .wire-item,.wire-item:first-child,.wire-item:last-child {padding:10px 0;border:0}
   .wire-item + .wire-item {border-top:1px solid var(--line)}
   .wire-item strong {margin:4px 0 5px;font-size:19px}
-  .home-wire {padding-bottom:4px}
-  .wire-heading {margin:0}
   .home-services {grid-template-columns:minmax(0,1fr);gap:11px}
   .article-response {justify-content:flex-start}
 }
 @media(max-width:600px){
-  .mast-tools .support-link {display:none}
-  .mast-tools .top-saved {padding:6px 10px;min-height:33px}
-  .top-nav {justify-content:space-between;gap:4px}
-  .top-nav a[href="#library"],.top-nav .nav-museum-tail {display:none}
-  .issue-opening .cover {min-height:398px;--pad:18px}
-  .issue-opening .cover .cover-art {width:100%}
-  .issue-opening .cover h1 {font-size:clamp(42px,10.8vw,59px)}
-  .issue-opening .cover em {max-width:18ch}
-  .issue-opening .cover-dek {max-width:42ch}
-  .issue-opening .cover-content {padding:129px var(--pad) 13px}
-  .slide-tab {width:15px}
   .format-tabs {gap:clamp(9px,3.4vw,17px);margin-bottom:12px}
   .format-tabs a {font-size:13px}
   .cabinet-door {height:auto}
@@ -203,9 +145,6 @@
 .guide-model .button[hidden] { display:none }
 .guide-time:focus-visible,.guide-fold summary:focus-visible { outline:2px solid var(--gold); outline-offset:2px }
 @media(max-width:365px){
-  .issue-opening .cover {--pad:14px}
-  .slide-meter {gap:6px}
-  .slide-tab {width:12px}
   .door-top {font-size:11px}
   .cabinet-door {padding:15px}
 }

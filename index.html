@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#151613">
+  <meta name="theme-color" content="#0b0b0c">
   <meta name="description" content="FOUNDER. Независимый журнал о предпринимателях, их решениях и ошибках. Истории брендов, книги, видео и один небольшой шаг на сегодня.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -11,13 +11,14 @@
   <link rel="icon" href="./assets/icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="./assets/icons/icon-180.png">
   <link rel="manifest" href="./manifest.json">
-  <link rel="preload" href="./assets/fonts/playfair-display-cyrillic-wght-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/inter-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./css/style.css">
   <script src="./js/content.js" defer></script>
   <link rel="stylesheet" href="./css/edition.css">
   <link rel="stylesheet" href="./css/cabinet.css">
   <script src="./js/edition.js" defer></script>
   <link rel="stylesheet" href="./css/issue.css">
+  <link rel="stylesheet" href="./css/founder.css">
   <script src="./js/ai-stories.js" defer></script>
   <script src="./js/creator-edition.js" defer></script>
   <script src="./js/creator-profiles.js" defer></script>
@@ -80,14 +81,18 @@
     <div class="shell mast-inner">
       <a href="#journal" class="wordmark" aria-label="FOUNDER. Главная">FOUNDER<span>.</span></a>
       <nav class="top-nav" aria-label="Основная навигация">
-        <a href="#journal" data-nav="journal">Журнал</a><a href="#news" data-nav="news">Новости</a>
-        <a href="#video" data-nav="video">Видео</a><a href="#audio" data-nav="audio">Аудио</a>
-        <a href="#stories" data-nav="stories">Истории</a><a href="#museum" data-nav="museum" aria-label="Музей провалов">Музей<span class="nav-museum-tail"> провалов</span></a><a href="#library" data-nav="library">Библиотека</a>
+        <a href="#journal" data-nav="journal">Журнал</a>
+        <a href="#news" data-nav="news">Новости</a>
+        <a href="#stories" data-nav="stories">Истории</a>
+        <a href="#video" data-nav="video">Видео</a>
+        <a href="#audio" data-nav="audio">Аудио</a>
+        <a href="#library" data-nav="library">Библиотека</a>
+        <a href="#museum" data-nav="museum">Музей провалов</a>
+        <button data-menu aria-label="Все разделы журнала" aria-haspopup="dialog">Ещё <svg class="icon"><use href="#i-chevron"/></svg></button>
       </nav>
       <div class="mast-tools">
         <button class="icon-btn" data-search aria-label="Поиск по журналу" title="Поиск по журналу"><svg class="icon"><use href="#i-search"/></svg></button>
         <a href="#saved" class="icon-btn top-saved" data-nav="saved" aria-label="Личный кабинет" title="Полка, дневник и календарь"><svg class="icon"><use href="#i-person"/></svg><span class="cab-nav-name">Кабинет</span><span class="saved-dot" hidden></span></a>
-        <a href="#support" class="support-link" data-nav="support"><svg class="icon"><use href="#i-sun"/></svg><span>Точка опоры</span></a>
       </div>
     </div>
   </header>
@@ -96,7 +101,7 @@
   </main>
   <footer class="site-footer">
     <div class="shell footer-inner"><div><a class="wordmark" href="#journal">FOUNDER<span>.</span></a><p>Независимый бизнес-журнал</p></div>
-      <nav aria-label="Дополнительно"><a href="#journey">Мой путь</a><a href="#resources">Ресурсы</a><a href="#about">О журнале</a><a href="#saved">Личный кабинет</a></nav>
+      <nav aria-label="Дополнительно"><a href="#support">Точка опоры</a><a href="#journey">Мой путь</a><a href="#resources">Ресурсы</a><a href="#about">О журнале</a><a href="#saved">Личный кабинет</a></nav>
       <button class="text-link install" hidden>Установить приложение <svg class="icon"><use href="#i-download"/></svg></button>
     </div>
   </footer>
@@ -105,7 +110,7 @@
     <a href="#library" data-nav="library"><svg class="icon"><use href="#i-book"/></svg>Книги</a>
     <a href="#journey" data-nav="journey"><svg class="icon"><use href="#i-check"/></svg>Мой путь</a>
     <a href="#saved" data-nav="saved"><svg class="icon"><use href="#i-person"/></svg>Кабинет</a>
-    <button data-menu><svg class="icon"><use href="#i-menu"/></svg>Разделы</button>
+    <button data-menu class="mobile-menu"><svg class="icon"><use href="#i-menu"/></svg>Разделы</button>
   </nav>
   <dialog id="notebook-dialog" class="dialog cab-dialog" aria-labelledby="notebook-title"></dialog>
   <dialog id="event-dialog" class="dialog cab-dialog" aria-labelledby="event-title"></dialog>
