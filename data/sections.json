@@ -3,6 +3,24 @@
   "sections": {
     "stories": [
       {
+        "title": "Whole Foods Market: John Mackey. The Hippie Who Took Organic Food Mainstream (2017)",
+        "source": "How I Built This",
+        "published": "2026-12-17T08:10:00Z",
+        "lang": "en",
+        "url": "https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP1643971718.mp3",
+        "label": "Интервью",
+        "summary": "In 1978, John Mackey and his girlfriend raised $45,000 to open a vegetarian grocery store in an old Austin house. Neither had much business experience, and they lost half their startup money in the first year. But that experiment…"
+      },
+      {
+        "title": "Zynga: Mark Pincus. How FarmVille took over Facebook",
+        "source": "How I Built This",
+        "published": "2026-12-14T08:10:00Z",
+        "lang": "en",
+        "url": "https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP9745332538.mp3",
+        "label": "Интервью",
+        "summary": "After being pushed out of two companies he founded, Mark Pincus was determined to stay in control of his next venture. Then, in 2007, when Facebook opened its platform to outside developers, he saw an opportunity to build a…"
+      },
+      {
         "title": "Lady Gaga & Atom Factory: Troy Carter. How a Down-and-Out Manager Built a Global Superstar (2017)",
         "source": "How I Built This",
         "published": "2026-12-10T05:00:00Z",
@@ -328,6 +346,33 @@
       }
     ],
     "museum": [
+      {
+        "title": "В порядке особой бумажности // Суд начал процедуру банкротства АО «Соликамскбумпром»",
+        "source": "Коммерсантъ",
+        "published": "2026-12-17T18:23:17Z",
+        "lang": "ru",
+        "url": "https://www.kommersant.ru/doc/9187942",
+        "label": "Деловая пресса",
+        "summary": "Арбитражный суд Пермского края ввел процедуру наблюдения в отношении АО «Соликамскбумпром». Несколько десятков кредиторов, совокупные требования которых составляют более 10 млрд руб., пытались…"
+      },
+      {
+        "title": "Суд отправил на пересмотр дело о хищениях при банкротстве Urban Group",
+        "source": "РБК",
+        "published": "2026-12-16T16:54:47Z",
+        "lang": "ru",
+        "url": "https://www.rbc.ru/society/16/12/2026/6b22b07b19d9f0a6d4a2dcab",
+        "label": "Деловая пресса",
+        "summary": "Мосгорсуд отменил приговор и отправил на пересмотр уголовное дело в отношении четырех фигурантов дела о хищении при банкротстве Urban Group, среди них конкурсный управляющий Аглинишкене и…"
+      },
+      {
+        "title": "Электрические Harley-Davidson оказались мало кому интересны — дочерняя LiveWire объявила о банкротстве",
+        "source": "3DNews",
+        "published": "2026-12-11T22:16:00Z",
+        "lang": "ru",
+        "url": "https://3dnews.ru/1152540",
+        "label": "Деловая пресса",
+        "summary": "Американский производитель электромотоциклов LiveWire подал заявление о банкротстве. В четверг, 10 декабря, компания и её дочерние структуры, включая производителя детских электробеговелов…"
+      },
       {
         "title": "Vibe-coding startup Anything shuts down its AI app builder a year after reaching $100M valuation",
         "source": "TechCrunch",
@@ -672,6 +717,69 @@
     ],
     "resources": [
       {
+        "title": "Your Team Can Tell When You’re Managing With AI. Here’s How to Use It Without Losing Their Trust.",
+        "source": "Entrepreneur",
+        "published": "2026-12-16T23:00:00Z",
+        "lang": "en",
+        "url": "https://www.entrepreneur.com/building-a-business/your-team-can-tell-when-youre-managing-with-ai-heres-how-to-use-it-without-losing-their-trust",
+        "label": "Практическая статья",
+        "summary": "Use these six steps to prepare with AI without losing the judgment and personal connection your team needs from you."
+      },
+      {
+        "title": "Most Business Disputes Go Wrong at the Very End. Here’s How to Protect Your Company Before You Settle.",
+        "source": "Entrepreneur",
+        "published": "2026-12-15T22:00:00Z",
+        "lang": "en",
+        "url": "https://www.entrepreneur.com/business-news/most-business-disputes-go-wrong-at-the-very-end-heres-how-to-protect-your-company-before-you-settle",
+        "label": "Практическая статья",
+        "summary": "High-stakes disputes demand clarity, discipline, and terms that protect the business from added risk"
+      },
+      {
+        "title": "Your Business Can Do More Than Generate Revenue. Here’s How to Build a Lasting Legacy.",
+        "source": "Entrepreneur",
+        "published": "2026-12-15T22:00:00Z",
+        "lang": "en",
+        "url": "https://www.entrepreneur.com/building-a-business/your-business-can-do-more-than-generate-revenue-heres-how-to-build-a-lasting-legacy",
+        "label": "Практическая статья",
+        "summary": "Generational wealth requires you to look beyond revenue."
+      },
+      {
+        "title": "Your Business May Be Showing Up in AI Search — But Is It Bringing in Clients? Here’s How to Find Out.",
+        "source": "Entrepreneur",
+        "published": "2026-12-14T19:30:00Z",
+        "lang": "en",
+        "url": "https://www.entrepreneur.com/building-a-business/marketing/your-business-may-be-showing-up-in-ai-search-but-is-it-bringing-in-clients-heres-how-to-find-out",
+        "label": "Практическая статья",
+        "summary": "Keeping business information accurate, sharing helpful content, and tracking results regularly help firms see which marketing efforts are worth investing in."
+      },
+      {
+        "title": "How to Turn ChatGPT Into an Entire Marketing Department for Your One-Person Business (No Staff, No Code)",
+        "source": "Entrepreneur",
+        "published": "2026-12-12T03:00:00Z",
+        "lang": "en",
+        "url": "https://www.entrepreneur.com/building-a-business/how-to-turn-chatgpt-into-an-entire-marketing-department-for-your-one-person-business-no-staff-no-code",
+        "label": "Практическая статья",
+        "summary": "You don't need staff or code to market a one-person business. Here's how to use ChatGPT to do the work of a full marketing team."
+      },
+      {
+        "title": "Starbucks Wants Its Delivery Customers Back in 2027. Here’s How to Own Yours",
+        "source": "Inc.",
+        "published": "2026-12-11T21:05:54Z",
+        "lang": "en",
+        "url": "https://www.inc.com/michael-tasner/starbucks-in-app-delivery-owned-customer-relationships-loyalty/91450727",
+        "label": "Практическая статья",
+        "summary": "Rewarding customers to order direct with loyalty perks—while still using third-party platforms for discovery—is a playbook any business can adapt."
+      },
+      {
+        "title": "Your Brand Shapes the Work Clients Bring You. Here’s How to Influence What They Ask You to Do.",
+        "source": "Entrepreneur",
+        "published": "2026-12-10T18:00:00Z",
+        "lang": "en",
+        "url": "https://www.entrepreneur.com/building-a-business/your-brand-shapes-the-work-clients-bring-you-heres-how-to-influence-what-they-ask-you-to-do",
+        "label": "Практическая статья",
+        "summary": "How you present your expertise helps determine when buyers involve you, what they trust you to decide and how they judge your fees."
+      },
+      {
         "title": "The Insider Advantage: How to Get Ahead at Work",
         "source": "Knowledge at Wharton",
         "published": "2026-12-08T17:03:35Z",
@@ -853,6 +961,15 @@
       }
     ],
     "support": [
+      {
+        "title": "The Freedom of Egolessness",
+        "source": "Zen Habits",
+        "published": "2026-12-11T00:00:00Z",
+        "lang": "en",
+        "url": "https://zenhabits.net/egolessness/",
+        "label": "Колонка автора",
+        "summary": "By Leo Babauta I’ve had thousands of coaching conversations with people over the last couple of decades … and there’s one central question that seems to be the biggest blocker: The question is…"
+      },
       {
         "title": "The Season for Slowing Down",
         "source": "Zen Habits",
