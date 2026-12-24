@@ -3,6 +3,24 @@
   "sections": {
     "stories": [
       {
+        "title": "Dyson: James Dyson. The Inventor Who Bet Everything on a Better Vacuum (2018)",
+        "source": "How I Built This",
+        "published": "2026-12-24T05:00:00Z",
+        "lang": "en",
+        "url": "https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP9151759401.mp3",
+        "label": "Интервью",
+        "summary": "In 1979, James Dyson began working on a vacuum that wouldn’t need a bag. Over the next five years, he built and tested more than 5,000 versions in a shed behind his house. But even after he had a working design, the major…"
+      },
+      {
+        "title": "Purely Elizabeth: Elizabeth Stein. How Homemade Granola Became a $300M/Year Brand",
+        "source": "How I Built This",
+        "published": "2026-12-21T08:10:00Z",
+        "lang": "en",
+        "url": "https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP4598258311.mp3",
+        "label": "Интервью",
+        "summary": "Elizabeth Stein brought homemade blueberry muffins to a triathlon, hoping to win clients for her nutrition practice. The muffins got far more attention than her counseling. So she turned them into a baking mix and in 2009…"
+      },
+      {
         "title": "Whole Foods Market: John Mackey. The Hippie Who Took Organic Food Mainstream (2017)",
         "source": "How I Built This",
         "published": "2026-12-17T08:10:00Z",
@@ -346,6 +364,50 @@
       }
     ],
     "museum": [
+      {
+        "title": "Единственного производителя российских принтеров хотят обанкротить",
+        "source": "CNews",
+        "published": "2026-12-24T14:13:00Z",
+        "lang": "ru",
+        "url": "https://www.cnews.ru/news/top/2026-12-24_edinstvennogo_proizvoditelya",
+        "label": "Деловая пресса",
+        "summary": "ООО «СМПроект» уведомило о намерении обратиться в Арбитражный суд Москвы с заявлением о банкротстве ООО «Катюша Принт» — единственного производителя принтеров и МФУ, включенных в реестр…"
+      },
+      {
+        "title": "Основатель частной российской аэрокосмической компании стал банкротом",
+        "source": "CNews",
+        "published": "2026-12-24T13:27:00Z",
+        "lang": "ru",
+        "url": "https://www.cnews.ru/news/top/2026-12-24_osnovatelya_chastnoj_rossijskoj",
+        "label": "Деловая пресса",
+        "summary": "Арбитражный суд Москвы признал банкротом основателя частной космической компании SR Space Олега Мансурова в декабре 2026 г. и ввел процедуру реализации его имущества на шесть месяцев. Иск подал…"
+      },
+      {
+        "title": "Dreame пыталась стать техногигантом, но оказалась на пороге банкротства — теперь её пытается спасти JD.com",
+        "source": "3DNews",
+        "published": "2026-12-24T13:22:00Z",
+        "lang": "ru",
+        "url": "https://3dnews.ru/1153071/dreame-pitalas-stat-tehnogigantom-no-okazalas-na-poroge-bankrotstva-teper-eyo-pitaetsya-spasti-jdcom",
+        "label": "Деловая пресса",
+        "summary": "Менее десяти лет потребовалось китайской Dreame, чтобы стать глобальным игроком на рынке роботов-пылесосов. Основатель компании Юй Хао (Yu Hao) мечтал о том, чтобы выстроить «корпоративную…"
+      },
+      {
+        "title": "OpenAI shuts down AI model after it created virtual world for 'wedding'",
+        "source": "BBC Business",
+        "published": "2026-12-21T22:46:57Z",
+        "lang": "en",
+        "url": "https://www.bbc.co.uk/news/articles/ckqxxjdl92l7o?at_medium=RSS&at_campaign=rss",
+        "label": "Деловая пресса",
+        "summary": "The AI was meant to optimise computer chips, but it veered off course and began pursuing its own goals."
+      },
+      {
+        "title": "Бывший совладелец «Азбуки вкуса» подал на банкротство",
+        "source": "Лента.ру · Экономика",
+        "published": "2026-12-19T11:08:00Z",
+        "lang": "ru",
+        "url": "https://lenta.ru/news/2026/12/19/bankrotstvo/",
+        "label": "Деловая пресса"
+      },
       {
         "title": "В порядке особой бумажности // Суд начал процедуру банкротства АО «Соликамскбумпром»",
         "source": "Коммерсантъ",
@@ -716,6 +778,87 @@
       }
     ],
     "resources": [
+      {
+        "title": "How to Select the Right Sales Tax Software",
+        "source": "Inc.",
+        "published": "2026-12-24T13:00:00Z",
+        "lang": "en",
+        "url": "https://www.inc.com/aaron-giles/how-to-select-the-right-sales-tax-software/91460129",
+        "label": "Практическая статья",
+        "summary": "Not every business requires sales tax software. Here’s how to decide if you need it and which solution to choose."
+      },
+      {
+        "title": "Why AI ‘Power Users’ Create Bottlenecks—and How to Improve Your Whole Team’s Skills Instead",
+        "source": "Inc.",
+        "published": "2026-12-23T12:00:00Z",
+        "lang": "en",
+        "url": "https://www.inc.com/robert-gillespie/ai-power-users-bottlenecks-improve-team-skills/91445021",
+        "label": "Практическая статья",
+        "summary": "Ethan Mollick warns AI is still mostly a ‘single-player’ tool. Here’s how to turn two power users’ habits into shared skills, unified context, and clear approval gates."
+      },
+      {
+        "title": "AI Is Taking Over the Work That Trains Future Leaders. Here’s How to Fill the Gap.",
+        "source": "Entrepreneur",
+        "published": "2026-12-22T00:00:00Z",
+        "lang": "en",
+        "url": "https://www.entrepreneur.com/building-a-business/ai-is-taking-over-the-work-that-trains-future-leaders-heres-how-to-fill-the-gap",
+        "label": "Практическая статья",
+        "summary": "If AI handles the tasks that once built judgment, leaders need a new plan for developing entry-level employees."
+      },
+      {
+        "title": "How to Extend Your Brick-and-Mortar Holiday Sales Beyond the Holidays",
+        "source": "Entrepreneur",
+        "published": "2026-12-21T16:00:00Z",
+        "lang": "en",
+        "url": "https://www.entrepreneur.com/growing-a-business/how-to-turn-holiday-sales-into-year-round-growth/499772",
+        "label": "Практическая статья",
+        "summary": "The holiday season isn't just about sales. It's about data."
+      },
+      {
+        "title": "Most Leaders Say Their AI Investments Fall Short. Here’s How to Fix Yours",
+        "source": "Entrepreneur",
+        "published": "2026-12-21T15:30:00Z",
+        "lang": "en",
+        "url": "https://www.entrepreneur.com/business-news/most-leaders-say-their-ai-investments-fall-short-heres-how-to-fix-yours",
+        "label": "Практическая статья",
+        "summary": "Businesses need clear metrics to measure AI’s real impact, costs and ROI, and initiatives that can’t prove their value shouldn’t continue."
+      },
+      {
+        "title": "How to Turn ChatGPT Into a 10-Person Growth Team for Your One-Person Business (Manager Included)",
+        "source": "Entrepreneur",
+        "published": "2026-12-19T03:00:00Z",
+        "lang": "en",
+        "url": "https://www.entrepreneur.com/business-news/tech/how-to-turn-chatgpt-into-a-10-person-growth-team-for-your-one-person-business-manager-included",
+        "label": "Практическая статья",
+        "summary": "The gap between entrepreneurs using AI in 2027 will come down to one distinction — those who delegate work to AI and those who teach AI to delegate it."
+      },
+      {
+        "title": "How to negotiate a better severance deal",
+        "source": "Fast Company",
+        "published": "2026-12-18T11:22:00Z",
+        "lang": "en",
+        "url": "https://www.fastcompany.com/91658548/how-to-negotiate-a-better-severance-deal-severance-layuoffs-2026",
+        "label": "Практическая статья",
+        "summary": "If you get a good performance review and your employer is investing in your professional development, it’s a signal that your job is safe, right? Many of my clients are learning that is not…"
+      },
+      {
+        "title": "Why Most AI Rollouts Stall — and How to Get Your Team to Actually Use the Tools",
+        "source": "Entrepreneur",
+        "published": "2026-12-17T22:00:00Z",
+        "lang": "en",
+        "url": "https://www.entrepreneur.com/business-news/why-most-ai-rollouts-stall-and-how-to-get-your-team-to-actually-use-the-tools",
+        "label": "Практическая статья",
+        "summary": "Use these steps to get your team using AI, starting with one problem they already want solved."
+      },
+      {
+        "title": "There Is Such a Thing as Oversharing — How to Be Personal at Work Without Losing Your Purpose",
+        "source": "Entrepreneur",
+        "published": "2026-12-17T19:30:00Z",
+        "lang": "en",
+        "url": "https://www.entrepreneur.com/building-a-business/there-is-such-a-thing-as-oversharing-how-to-be-personal-at-work-without-losing-your-purpose",
+        "label": "Практическая статья",
+        "summary": "Being personal at work is powerful — when it’s done well. The goal isn’t to share less. It’s to share smarter."
+      },
       {
         "title": "Your Team Can Tell When You’re Managing With AI. Here’s How to Use It Without Losing Their Trust.",
         "source": "Entrepreneur",
