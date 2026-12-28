@@ -1,15 +1,19 @@
 'use strict';
 
 importScripts('./js/photos.js');
+importScripts('./js/stationery-photos.js');
 const CACHE = 'founder-shell-dev';
 const ROOT = new URL('./', self.location.href);
 const indexUrl = new URL('index.html', ROOT).href;
 const photos = ['fitz-roy','nike','kodak','habits','apple','dodo','wework'];
-const fontFiles = ['inter-cyrillic-wght-normal','inter-latin-wght-normal',
+const fontFiles = ['inter-cyrillic-wght-normal','inter-latin-wght-normal','caveat-latin','caveat-cyrillic',
   'playfair-display-latin-wght-normal','playfair-display-latin-wght-italic',
   'playfair-display-cyrillic-wght-normal','playfair-display-cyrillic-wght-italic'];
 const assets = [
   'js/news.js',
+  'css/stationery.css','js/stationery.js','js/stationery-photos.js','js/stationery-sheets.js',
+  'js/stationery-stories.js','js/stationery-catalog.js','assets/stationery/founder-notebook.pdf',
+  ...Object.keys(stationeryPhotos).map(id=>'assets/stationery/'+id+'.webp'),
   'index.html','css/style.css','css/edition.css','js/app.js','js/content.js','js/edition.js','js/creator-edition.js','js/creator-profiles.js','js/creators.js','js/photos.js','js/news-photos.js','js/editorial-videos.js','js/video-guide.js','js/video-model-worker.js','data/video-analysis.json','js/media.js','js/journey-data.js','js/journey.js','js/audio.js','js/cards.js','js/motion.js','manifest.json','data/news.json','data/videos.json','data/audio.json','data/open-books.json',
   'css/issue.css','css/founder.css','assets/photos/stride.webp','assets/archive/mac-1.webp','js/live-sections.js','data/sections.json','data/site-status.json','js/ai-stories.js','css/cabinet.css','js/planner-data.js','js/notebook.js','js/google-calendar-config.js','js/google-calendar.js','js/calendar.js',
   ...['waymo','yandex-alice','nvidia-cuda'].map(id=>'assets/archive/'+id+'-1.webp'),

@@ -5,18 +5,18 @@
   const searchDialog = document.getElementById('search-dialog');
   const menuDialog = document.getElementById('menu-dialog');
   const searchInput = document.getElementById('search-input');
-  const items = [...aiStories, ...creatorArticles, ...articles, ...editionArticles, ...books];
+  const items = [...aiStories, ...creatorArticles, ...articles, ...editionArticles, ...books, ...stationeryStories];
   const byId = new Map(items.map(item => [item.id, item]));
   const sections = {
     journal: ['Журнал', 'grid'], stories: ['Истории', 'layers'], museum: ['Музей провалов', 'archive'],
     library: ['Библиотека', 'book'], news:['Новости','news'], video:['Видео','film'], audio:['Аудио','audio'], support: ['Точка опоры', 'sun'],
-    journey: ['Мой путь', 'check'], saved: ['Личный кабинет', 'bookmark'], resources: ['Ресурсы', 'write'], archive: ['Все материалы', 'layers'], about: ['О журнале', 'star']
+    stationery:['Канцелярия','write'], journey: ['Мой путь', 'check'], saved: ['Личный кабинет', 'bookmark'], resources: ['Ресурсы', 'write'], archive: ['Все материалы', 'layers'], about: ['О журнале', 'star']
   };
   const descriptions = {
     stories: 'Люди, компании и решения, которые изменили их путь.',
     museum: 'Деловые ошибки крупным планом. Что произошло, где сломалась модель и что можно взять из этого опыта.',
     library: 'Короткие конспекты книг о работе, деньгах и мышлении. В каждом есть главные мысли и одно упражнение.',
-    archive: 'Все истории, разборы и книжные конспекты журнала.'
+    archive: 'Истории, разборы, книжные конспекты и практики ведения дневника.'
   };
   const featuredDetails = {
     patagonia: {rubric:'История бренда', intro:'Как увлечение скалолаза стало бизнесом, который направляет прибыль на защиту природы.'},
@@ -43,6 +43,7 @@
   const planner = createPlannerData({esc,icon,dateKey,notify});
   const notebook = createNotebook(planner,{byId,external,studio,onPlan:task=>journey.add(task),onChange:()=>{calendar.paint();const door=document.getElementById('home-cabinet');if (door) door.innerHTML=cabinetDoor();if (route()[0]==='saved'&&!route()[1]) render();}});
   const calendar = createCabinetCalendar(planner,notebook);
+  const stationery=createStationery({esc,icon,card,sectionHead,notebook,byId});
   journey = createJourney({esc,icon,readState,writeState,notify,byId,moods,audio,
     onUpdate:()=>render(),syncStep});
   let featureDay = dateKey();
@@ -136,6 +137,7 @@
     return `<button class="${cls}" data-save="${item.id}" aria-pressed="${saved}" aria-label="${label}: ${esc(item.title)}" title="${label}">${icon('bookmark')}${large ? `<span>${saved ? 'В закладках' : 'В закладки'}</span>` : ''}</button>`;
   }
   function visual(item, coverArt = false) {
+    if (item.section==='stationery') return stationery.cover(item);
     if (!coverArt && ['mac','patagonia','duolingo-ai','hartmann-action','linguatrip','nvidia-cuda'].includes(item.id)) {
       return `<img class="card-art" data-portrait="${item.id}" src="./assets/archive/${item.id}-1.webp" alt="" loading="lazy" decoding="async">`;
     }
@@ -298,6 +300,7 @@
       ${focusShelf()}
       <section class="home-section home-wire">${sectionHead('Новости','Вся лента','news')}<div id="home-news">${media.homeNews()}</div></section>
       <section class="home-section personal"><div id="home-cabinet">${cabinetDoor()}</div>${stepBox()}</section>
+      ${stationery.home()}
       <section class="home-section home-ai">${sectionHead('Как строят бизнес с ИИ','Все истории об ИИ','stories/'+encodeURIComponent('ИИ'))}
         <div class="card-grid">${dailySelection(aiStories,3).map(item=>card(item)).join('')}</div></section>
       <section class="home-section" id="home-players" tabindex="-1">${sectionHead('Подкасты на площадках','Всё аудио','audio')}${audio.homeServices()}</section>
@@ -356,6 +359,7 @@
     return challenges[item.topic] || 'Примените идею материала в одном реальном деле на этой неделе и запишите, что изменилось в результате.';
   }
   function photoFigure(item, index) {
+    if (item.section==='stationery') return index?'':stationery.figure(item);
     const photo = archivePhotos[item.id][index];
     const file = `./assets/archive/${item.id}-${index+1}.webp`;
     const license = external(photo.licenseUrl);
@@ -376,19 +380,24 @@
     const body = item.ideas ? `<h2>Для кого эта книга</h2><p>${esc(item.audience)}</p><h2>Главные мысли</h2>
       <ol class="ideas">${item.ideas.map((idea,i) => `<li>${esc(idea)}<button class="text-link" data-idea="${item.id}" data-index="${i}">${icon('layers')} Карточка мысли</button></li>`).join('')}</ol>
       ${inlineImage}<div class="book-diary"><span>${icon('write')} Мой дневник</span><h2>Цитата на память</h2><p>Выпишите фрагмент, к которому хотите вернуться. Книга и автор уже заполнены.</p><button type="button" class="button secondary" data-book-quote="${esc(item.id)}">${icon('plus')} Записать цитату</button></div><h2>Попробуйте сегодня</h2><p class="lead-note">${esc(item.exercise)}</p>` :
-      `<ul class="timeline">${item.timeline.map(([year,event]) => `<li><b>${esc(year)}</b>${esc(event)}</li>`).join('')}</ul>
+      `${item.section==='stationery'?'':`<ul class="timeline">${item.timeline.map(([year,event]) => `<li><b>${esc(year)}</b>${esc(event)}</li>`).join('')}</ul>`}
       ${item.paragraphs.map(([title,paras],i) => `<section><h2>${esc(title)}</h2>${paras.map(p => `<p>${esc(p)}</p>`).join('')}</section>${i===0?inlineImage:''}`).join('')}
+      ${item.section==='stationery'?stationery.afterStory(item):''}
       <aside class="article-thought"><div class="panel-label">${icon('write')} Для своего дела</div><blockquote>${esc(takeaway)}</blockquote>
       <button class="text-link" data-takeaway="${item.id}">${icon('layers')} Сделать карточку мысли</button></aside>`;
     const family = items.filter(other=>other.section===item.section);
     const next = family[(family.indexOf(item)+1)%family.length];
-    return `<article class="article-top">${breadcrumb(item.topic, item.section, parent)}
+    const back=item.section==='stationery'&&item.person?'stationery/people':item.section;
+    const noteButton=item.section==='stationery'
+      ? `<button class="button primary" type="button" data-sheet-new="${item.sheet}">${icon('write')} Запись по шаблону</button>`
+      : `<button class="button primary" type="button" data-material-note="${esc(item.id)}">${icon('write')} ${item.ideas?'Записать идею':item.section==='museum'?'Разобрать урок':'Разобрать идею'}</button>`;
+    return `<article class="article-top">${breadcrumb(item.topic, back, parent)}
       <div class="article-spread"><header class="article-intro"><div class="card-meta"><span class="kind">${esc(item.author || item.tag)}</span><span class="meta-sep">·</span>${readTime(item,true)}</div>
-      <h1>${esc(item.title)}</h1><p class="page-dek">${esc(item.intro)}</p><div class="article-response">${saveButton(item,true)}<button class="button primary" type="button" data-material-note="${esc(item.id)}">${icon('write')} ${item.ideas?'Записать идею':item.section==='museum'?'Разобрать урок':'Разобрать идею'}</button></div></header>
+      <h1>${esc(item.title)}</h1><p class="page-dek">${esc(item.intro)}</p><div class="article-response">${saveButton(item,true)}${noteButton}</div></header>
       ${photoFigure(item,0)}</div>
       <div class="reading">${body}${journey.practice(item,actionFor(item),challengeFor(item))}${item.ideas?journey.bookProgress(item):''}<section class="sources"><h2>${item.ideas ? 'Об издании' : 'Источники'}</h2>
       ${item.sources.map(([label,url]) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join('')}</section>
-      ${pairedReading(item)}${creators.related(item.id)}<div class="article-next"><a class="text-link" href="#${item.section}">${icon('back')} ${parent}</a><a class="text-link next-story" href="#read/${next.id}">${esc(next.title)} ${icon('arrow')}</a></div></div></article>`;
+      ${pairedReading(item)}${creators.related(item.id)}<div class="article-next"><a class="text-link" href="#${back}">${icon('back')} ${parent}</a><a class="text-link next-story" href="#read/${next.id}">${esc(next.title)} ${icon('arrow')}</a></div></div></article>`;
   }
   function savedPage() {
     const ids = Array.from(savedIds()).reverse();
@@ -498,6 +507,10 @@
     if (section==='media') title=(param==='authors' && creators.profile(subparam)?.name) || mediaTitles[param||'news'] || 'Медиа';
     let view;
     if (section === 'journal') view = home();
+    else if (section==='stationery') {
+      title=stationery.title(param,subparam);
+      view=stationery.page(param,subparam);
+    }
     else if (section==='article') view=media.news.reader(param);
     else if (item) view = readArticle(item);
     else if (Object.hasOwn(descriptions,section)) view = catalog(section,param);
@@ -634,7 +647,7 @@
     const normalized = str => String(str).toLocaleLowerCase('ru').replaceAll('ё','е');
     const tokens = normalized(searchInput.value).trim().split(/\s+/).filter(Boolean);
     const matches = items.filter(item => {
-      const haystack = normalized([item.id,item.title,item.topic,item.tag,item.intro,item.author,sections[item.section][0]].filter(Boolean).join(' '));
+      const haystack = normalized([item.id,item.title,item.topic,item.tag,item.intro,item.author,sections[item.section][0],item.section==='stationery'?item.paragraphs.flat(2).join(' '):''].filter(Boolean).join(' '));
       return tokens.every(token => haystack.includes(token));
     });
     const suggestions = tokens.length ? matches : ['patagonia','nike','kodak','habits'].map(id => byId.get(id));
@@ -643,9 +656,10 @@
       return tokens.every(token => text.includes(token.replace(/^@/,'')));
     }) : [];
     const news = media.news.search(tokens,normalized);
-    const count = suggestions.length + channels.length + news.length;
+    const paper=stationery.search(tokens,normalized);
+    const count = suggestions.length + channels.length + news.length + paper.length;
     const summary = tokens.length ? (count ? `Найдено · ${count}` : 'Ничего не нашлось. Попробуйте название бренда, имя автора или тему.') : 'Читают в журнале';
-    document.getElementById('search-results').innerHTML = `<p class="search-summary" role="status">${summary}</p>${news.map(item=>
+    document.getElementById('search-results').innerHTML = `<p class="search-summary" role="status">${summary}</p>${paper.join('')}${news.map(item=>
       `<a class="link-row" href="${media.news.link(item)}"><div><span class="row-meta">Новости · ${esc(item.source)}</span><strong>${esc(item.title)}</strong></div>${icon('arrow')}</a>`).join('')}${suggestions.map(item =>
       `<a class="link-row" href="#read/${item.id}"><div><span class="row-meta">${esc(item.tag)} · ${esc(item.author || item.topic)}</span><strong>${esc(item.title)}</strong></div>${icon('arrow')}</a>`).join('')}${channels.map(p=>
       `<a class="link-row" href="${creators.route(p)}"><div><span class="row-meta">Канал · ${esc(p.name)}</span><strong>${esc(p.headline)}</strong></div>${icon('arrow')}</a>`).join('')}`;
@@ -880,6 +894,7 @@
     }
   },true);
   function cacheArticle(id) {
+    if (id.startsWith('paper-')) return; // Stationery images already ship in the offline bundle.
     navigator.serviceWorker?.ready.then(registration=>registration.active?.postMessage({article:id})).catch(()=>{});
   }
   render();

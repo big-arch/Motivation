@@ -8,7 +8,7 @@
 .top-nav { gap:clamp(16px,1.95vw,38px); }
 .top-nav a,.top-nav button { font-size:14px; font-weight:520; color:#bebec2; }
 .top-nav button { display:inline-flex; align-items:center; gap:5px; padding:0; }
-.top-nav button .icon { transform:rotate(90deg); width:13px; }
+.top-nav button .icon { transform:rotate(90deg); width:13px; height:13px; }
 .top-nav a:hover,.top-nav a[aria-current],.top-nav button:hover { color:white; }
 .top-nav a[aria-current]::after { height:3px; border-radius:2px; }
 .mast-tools { gap:17px; }

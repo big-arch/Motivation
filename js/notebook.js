@@ -5,6 +5,7 @@ function createNotebook(data,{byId,external,onChange,onPlan,studio}) {
   const dialog=document.getElementById('notebook-dialog');
   let query='', filter='', day='', editing=null;
   const prompts={
+    sheet:['Запись по шаблону','В чём идея?'],
     news:['Мысль по новости','Что вы хотите запомнить из этой статьи?'],
     story:['Разобрать идею','Какое решение из истории пригодится вам?'],
     failure:['Разобрать урок','Какое допущение оказалось ошибочным?'],
@@ -14,7 +15,7 @@ function createNotebook(data,{byId,external,onChange,onPlan,studio}) {
   };
   function sourceLink(origin) {
     if (!origin || typeof origin.href!=='string') return '';
-    if (/^#(?:read|audio|library|video|news)\//.test(origin.href)) return origin.href;
+    if (/^#(?:read|audio|library|video|news|stationery\/templates)\//.test(origin.href)) return origin.href;
     return external(origin.href);
   }
   function sourceAddress(origin) {
@@ -38,12 +39,37 @@ function createNotebook(data,{byId,external,onChange,onPlan,studio}) {
   function credit(row) {
     return [row.book && '«'+row.book+'»',row.author,row.source,row.page && 'с. '+row.page].filter(Boolean).join(' · ');
   }
+  // Keep one searchable/exportable text copy. Ranges preserve optional blanks and multiline answers.
+  function combineSheet(sheet,answers) {
+    let body='';
+    const answerRanges=answers.map((answer,i)=>{
+      if (!answer) return null;
+      if (body) body+='\n\n';
+      if (answers.length>1) body+=sheet.fields[i][0]+'\n';
+      const start=body.length;
+      body+=answer;
+      return [start,body.length];
+    });
+    return {body,answerRanges};
+  }
+  function restoreSheet(row) {
+    if (row.origin?.format!=='sheet' || !Array.isArray(row.answerRanges)) return null;
+    const id=/^#stationery\/templates\/([a-z]+)$/.exec(row.origin.href)?.[1];
+    const sheet=id&&Object.hasOwn(stationerySheets,id)&&stationerySheets[id];
+    if (!sheet || sheet.fields.length!==row.answerRanges.length) return null;
+    const answers=row.answerRanges.map(span=>Array.isArray(span)&&span.every(Number.isInteger)?row.body.slice(span[0],span[1]):'');
+    // If a template ever changes, the original note stays available in the plain text editor.
+    return combineSheet(sheet,answers).body===row.body?{sheet,answers}:null;
+  }
   function entryCard(row) {
     const quoted=row.kind==='book'||row.kind==='quote';
+    const filled=restoreSheet(row);
+    const content=filled?`<dl class="entry-answers">${filled.answers.map((answer,i)=>answer?`<dt>${esc(filled.sheet.fields[i][0])}</dt><dd>${esc(answer)}</dd>`:'').join('')}</dl>`:
+      quoted?`<blockquote>${esc(row.body)}</blockquote>`:`<p class="entry-body">${esc(ideasText(row))}</p>`;
     return `<article class="diary-entry entry-${row.kind}">
       <div class="entry-meta"><span>${icon(kinds[row.kind].icon)}${kinds[row.kind].label}</span><time datetime="${esc(row.day)}">${esc(dayLabel(row.day))}</time></div>
       ${row.title?`<h2>${esc(row.title)}</h2>`:''}
-      ${quoted?`<blockquote>${esc(row.body)}</blockquote>`:`<p class="entry-body">${esc(ideasText(row))}</p>`}
+      ${content}
       ${sourceMarkup(row.origin)}
       ${credit(row)?`<p class="entry-credit">${esc(credit(row))}</p>`:''}
       ${row.next?`<p class="entry-next"><b>Следующий шаг</b> ${esc(row.next)}</p>`:''}
@@ -69,7 +95,8 @@ function createNotebook(data,{byId,external,onChange,onPlan,studio}) {
   function view(selectedDay='') {
     day=dateOf(selectedDay)?selectedDay:'';
     return `<div class="page-main cabinet">${data.header('diary','Мой дневник','Идеи для дела, цитаты из книг и заметки по дням.',
-      `<button class="button primary" data-entry-new="note">${icon('plus')} Новая запись</button>`)}
+      `<div class="cab-head-actions"><button class="button primary" data-entry-new="note">${icon('plus')} Новая запись</button><a class="button secondary" href="#stationery/templates">${icon('layers')} Шаблоны</a></div>`)}
+      <a class="paper-diary-link" href="#stationery">${icon('write')} <strong>Канцелярия</strong> <span>Блокноты, ручки и приёмы ведения дневника</span> ${icon('arrow')}</a>
       <div class="diary-tools"><label class="cab-search">${icon('search')}<input type="search" id="diary-search" aria-label="Поиск по дневнику" placeholder="Найти мысль, книгу, автора или тег" value="${esc(query)}"></label>
       <div class="diary-filters" aria-label="Тип записи">${[['','Все записи'],...Object.entries(kinds).map(([key,x])=>[key,x.plural])].map(([key,label])=>`<button type="button" data-entry-filter="${key}" aria-pressed="${filter===key}">${label}</button>`).join('')}</div></div>
       <div class="diary-byline"><span role="status" id="diary-count"></span>${day?`<a class="day-chip" href="#saved/diary">${esc(dayLabel(day))} ×</a>`:''}<small>В этом браузере</small></div>
@@ -78,19 +105,22 @@ function createNotebook(data,{byId,external,onChange,onPlan,studio}) {
   function formField(label,name,value='',options={}) {
     return `<label class="cab-field" ${options.group?`data-entry-group="${options.group}"`:''}><span>${label}</span><input name="${name}" value="${esc(value)}" maxlength="${options.max||240}" ${options.required?'required':''} ${options.placeholder?`placeholder="${esc(options.placeholder)}"`:''}></label>`;
   }
-  function open({id,kind='note',selectedDay,book,author,title,origin,body=''}={}) {
+  function open({id,kind='note',selectedDay,book,author,title,origin,body='',sheet}={}) {
     const row=id?find(id):null;
     if (id&&!row) { notify('Запись уже удалена.'); return; }
+    const restored=row&&restoreSheet(row);
+    if (restored) sheet=restored.sheet;
     const filteredDay=document.getElementById('diary-results') && day;
-    editing=row || {id:uid(),created:new Date().toISOString(),kind,day:selectedDay || filteredDay || dateKey(),book:book||'',author:author||'',title:title||'',origin,body,tags:[]};
+    editing=row?{...row,sheet}:{id:uid(),created:new Date().toISOString(),kind,day:selectedDay || filteredDay || dateKey(),book:book||'',author:author||'',title:title||'',origin,body,tags:sheet?[sheet.tag]:[],sheet};
     const e=editing;
     dialog.innerHTML=`<form id="notebook-form"><div class="dialog-head"><h2 id="notebook-title">${row?'Запись дневника':prompts[e.origin?.format]?.[0]||'Новая запись'}</h2><button type="button" class="icon-btn" data-entry-close aria-label="Закрыть редактор">${icon('close')}</button></div>
-      <div class="cab-fields">${sourceMarkup(e.origin)}<div class="cab-pair"><label class="cab-field"><span>Что записываете?</span><select name="kind">${Object.entries(kinds).map(([k,v])=>`<option value="${k}" ${k===e.kind?'selected':''}>${v.label}</option>`).join('')}</select></label>
+      <div class="cab-fields">${sourceMarkup(e.origin)}<div class="cab-pair"><label class="cab-field"><span>Что записываете?</span><select name="kind">${Object.entries(kinds).filter(([k])=>!sheet||k==='note'||k==='idea').map(([k,v])=>`<option value="${k}" ${k===e.kind?'selected':''}>${v.label}</option>`).join('')}</select></label>
       <label class="cab-field"><span>Дата записи</span><input type="date" required name="day" value="${esc(e.day)}"></label></div>
       ${formField('Заголовок (по желанию)','title',e.title)}
       ${formField('Название книги','book',e.book,{group:'book',required:true})}
       <div class="cab-pair" data-entry-group="book quote">${formField('Автор','author',e.author)}${formField('Страница','page',e.page,{group:'book',max:40})}${formField('Источник','source',e.source,{group:'quote',placeholder:'Например, интервью'})}</div>
-      <label class="cab-field"><span id="entry-body-label">Текст записи</span><textarea name="body" rows="5" required maxlength="60000">${esc(e.body)}</textarea></label>
+      ${sheet?sheet.fields.map(([prompt,example],i)=>`<label class="cab-field"><span>${esc(prompt)}${i?' (по желанию)':''}</span><textarea name="${i?'answer'+i:'body'}" rows="${sheet.fields.length===1?5:2}" ${i?'':'required'} maxlength="12000" placeholder="${esc(example)}">${esc(restored?.answers[i])}</textarea></label>`).join(''):
+        `<label class="cab-field"><span id="entry-body-label">Текст записи</span><textarea name="body" rows="5" required maxlength="60000">${esc(e.body)}</textarea></label>`}
       ${['video','audio'].includes(e.origin?.format)?`<details class="extra-ideas" ${e.extraIdeas?.some(Boolean)?'open':''}><summary>Ещё две идеи</summary>${formField('Вторая идея','idea2',e.extraIdeas?.[0],{max:1500})}${formField('Третья идея','idea3',e.extraIdeas?.[1],{max:1500})}</details>`:''}
       ${formField('Следующий шаг (по желанию)','next',e.next,{group:'idea',max:1000})}
       ${formField('Теги через запятую','tags',e.tags.join(', '),{placeholder:'переговоры, команда',max:400})}
@@ -109,11 +139,12 @@ function createNotebook(data,{byId,external,onChange,onPlan,studio}) {
       group.hidden=!group.dataset.entryGroup.split(' ').includes(type);
     }
     for (const field of form.querySelectorAll('[name]')) field.disabled=Boolean(field.closest('[hidden]'));
-    dialog.querySelector('#entry-body-label').textContent={note:'Текст заметки',idea:prompts[editing.origin?.format]?.[1]||'В чём идея?',book:'Цитата из книги',quote:'Текст цитаты'}[type];
+    if (!editing.sheet) dialog.querySelector('#entry-body-label').textContent={note:'Текст заметки',idea:prompts[editing.origin?.format]?.[1]||'В чём идея?',book:'Цитата из книги',quote:'Текст цитаты'}[type];
   }
   function formRow(form) {
     const f=new FormData(form), get=name=>String(f.get(name)||'').trim();
-    return {id:editing.id,created:editing.created,day:get('day'),kind:get('kind'),title:get('title'),...(editing.origin?{origin:editing.origin,extraIdeas:[get('idea2'),get('idea3')]}:{}),body:String(f.get('body')||''),book:get('book'),author:get('author'),source:get('source'),page:get('page'),next:get('next'),tags:[...new Set(get('tags').split(',').map(s=>s.trim().replace(/^#+/,'')).filter(Boolean))]};
+    const content=editing.sheet?combineSheet(editing.sheet,editing.sheet.fields.map((_,i)=>get(i?'answer'+i:'body'))):{body:String(f.get('body')||'')};
+    return {id:editing.id,created:editing.created,day:get('day'),kind:get('kind'),title:get('title'),...(editing.origin?{origin:editing.origin,extraIdeas:[get('idea2'),get('idea3')]}:{}),...content,book:get('book'),author:get('author'),source:get('source'),page:get('page'),next:get('next'),tags:[...new Set(get('tags').split(',').map(s=>s.trim().replace(/^#+/,'')).filter(Boolean))]};
   }
   function exportRow(row) {
     const text=[row.title,kinds[row.kind].label+' · '+dayLabel(row.day),credit(row),row.origin&&[row.origin.title,row.origin.author,sourceAddress(row.origin)].filter(Boolean).join(' · '),ideasText(row),row.next && 'Следующий шаг\n'+row.next,row.tags?.length && row.tags.map(tag=>'#'+tag).join('  ')].filter(Boolean).join('\r\n\r\n');
@@ -144,8 +175,8 @@ function createNotebook(data,{byId,external,onChange,onPlan,studio}) {
   dialog.addEventListener('submit',event=>{
     event.preventDefault();
     const form=event.target, row=formRow(form);
-    if (!row.body.trim() || (row.kind==='book'&&!row.book) || !dateOf(row.day)) {
-      const field=!row.body.trim()?'body':!dateOf(row.day)?'day':'book';
+    if (!form.elements.body.value.trim() || (row.kind==='book'&&!row.book) || !dateOf(row.day)) {
+      const field=!form.elements.body.value.trim()?'body':!dateOf(row.day)?'day':'book';
       form.elements[field].value=''; form.elements[field].reportValidity(); return;
     }
     if (!save('entry',row,editing.version)) {
@@ -154,7 +185,7 @@ function createNotebook(data,{byId,external,onChange,onPlan,studio}) {
     }
     query='';filter='';syncVisible();onChange();
     if (row.origin && !editing.version) {
-      dialog.innerHTML=`<div class="dialog-head"><h2 id="notebook-title">Вывод в дневнике</h2><button class="icon-btn" type="button" data-entry-close aria-label="Закрыть">${icon('close')}</button></div>
+      dialog.innerHTML=`<div class="dialog-head"><h2 id="notebook-title">${editing.sheet?'Запись сохранена':'Вывод в дневнике'}</h2><button class="icon-btn" type="button" data-entry-close aria-label="Закрыть">${icon('close')}</button></div>
         <p>${esc(row.title||row.origin.title)}</p><div class="action-row">${row.next?`<button class="button primary" type="button" data-entry-plan="${esc(row.id)}">${icon('check')} Добавить шаг в «Мой путь»</button>`:''}<a class="button secondary" href="#saved/diary">Открыть дневник</a><button class="text-link" type="button" data-entry-close>Вернуться к материалу</button></div>`;
       dialog.querySelector('.action-row button,.action-row a')?.focus();
     } else {dialog.close();notify('Запись сохранена в дневнике');}
@@ -188,6 +219,10 @@ function createNotebook(data,{byId,external,onChange,onPlan,studio}) {
     else if (d.entryCard!==undefined) {const row=formRow(dialog.querySelector('form'));dialog.close();studio.open({quote:row.body,credit:credit(row)||row.title||'Из моего дневника'});}
   });
   return {view,entries,heading,results,syncVisible,
+    fromSheet(id,sheet) {
+      const origin={format:'sheet',title:sheet.title,author:'Шаблоны FOUNDER',href:'#stationery/templates/'+id};
+      open({kind:sheet.kind,title:sheet.title,origin,sheet});
+    },
     fromMaterial(origin,body='') {
       if (!prompts[origin?.format] || !sourceLink(origin)) return;
       open({kind:'idea',origin,selectedDay:dateKey(),title:origin.title,body});
