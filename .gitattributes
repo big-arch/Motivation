@@ -2,3 +2,10 @@
 js/vendor/*.min.js -text -diff linguist-vendored
 # PDF cross-reference offsets must survive checkouts on Windows.
 assets/stationery/*.pdf binary
+assets/fonts/*.ttf binary
+assets/reader/*.wasm binary
+assets/reader/*.onnx binary
+assets/reader/*.mjs -text -diff linguist-vendored
+assets/reader/*.txt -text -diff linguist-vendored
+js/vendor/*LICENSE.txt -text -diff linguist-vendored
+assets/fonts/LICENSE-pt-sans.txt -text -diff linguist-vendored

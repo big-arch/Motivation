@@ -43,9 +43,9 @@
   const planner = createPlannerData({esc,icon,dateKey,notify});
   const notebook = createNotebook(planner,{byId,external,studio,onPlan:task=>journey.add(task),onChange:()=>{calendar.paint();const door=document.getElementById('home-cabinet');if (door) door.innerHTML=cabinetDoor();if (route()[0]==='saved'&&!route()[1]) render();}});
   const calendar = createCabinetCalendar(planner,notebook);
-  const stationery=createStationery({esc,icon,card,sectionHead,notebook,byId});
+  const stationery=createStationery({esc,icon,card,sectionHead,notebook,byId,planner,calendar,onPlan:task=>journey.add(task)});
   journey = createJourney({esc,icon,readState,writeState,notify,byId,moods,audio,
-    onUpdate:()=>render(),syncStep});
+    onUpdate:()=>{if(route()[0]!=='stationery') render();},syncStep});
   let featureDay = dateKey();
   let featureIds = coversForToday();
   let featureIndex = 0;
@@ -541,7 +541,9 @@
     activeRoute = section;
     if (document.getElementById('audio-dialog').open && activeMediaPath!==mediaPath) document.getElementById('audio-dialog').close();
     activeMediaPath = mediaPath;
+    stationery.leave();
     main.innerHTML = view;
+    if (section==='stationery') stationery.mount(main);
     if (section==='saved' && param==='diary') notebook.results();
     if (section==='saved' && param==='calendar') calendar.mount();
     if (audioEdition) audio.openEpisode(audioEdition.audioId);

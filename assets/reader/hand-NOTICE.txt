@@ -1,0 +1,10 @@
+Russian handwritten text recognition
+Achim Rabus, crnn-ctc-russian, revision ebb5fc91eb44f40f049bafd74bc95f7c0e2b1ee8.
+https://huggingface.co/achimrabus/crnn-ctc-russian/tree/ebb5fc91eb44f40f049bafd74bc95f7c0e2b1ee8
+Distributed under the Apache License, Version 2.0 (see model-LICENSE.txt).
+
+Changes for FOUNDER
+The original best_model.pt weights were converted to ONNX (opset 17) for
+browser inference. The graph uses a single input line, float32 weights
+and ONNX LSTM gate ordering. The original symbols.txt is
+encoded as hand.json with an extra CTC blank at index 0. No retraining.

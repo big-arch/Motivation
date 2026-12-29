@@ -2,6 +2,10 @@
 
 importScripts('./js/photos.js');
 importScripts('./js/stationery-photos.js');
+importScripts('./js/work-photos.js');
+// Retain the optional, local recognizers across daily editorial builds.
+// Bump this key when changing model weights, dictionaries or the WASM runtime.
+const READER_CACHE = 'founder-reader-v1';
 const CACHE = 'founder-shell-dev';
 const ROOT = new URL('./', self.location.href);
 const indexUrl = new URL('index.html', ROOT).href;
@@ -10,6 +14,12 @@ const fontFiles = ['inter-cyrillic-wght-normal','inter-latin-wght-normal','cavea
   'playfair-display-latin-wght-normal','playfair-display-latin-wght-italic',
   'playfair-display-cyrillic-wght-normal','playfair-display-cyrillic-wght-italic'];
 const assets = [
+  'css/workroom.css','js/workroom.js','js/work-photos.js','js/work-methods.js',
+  'js/work-catalog.js','js/work-planner.js','js/work-review.js','js/work-ocr.js',
+  'js/work-book.js','js/vendor/three-r187.min.js','js/vendor/jspdf-4.2.1.min.js',
+  'assets/fonts/PT_Sans-Web-Regular.ttf','assets/fonts/PT_Sans-Web-Bold.ttf',
+  'assets/workroom/walnut.webp',
+  ...Object.keys(workPhotos).map(id=>'assets/workroom/'+id+'.webp'),
   'js/news.js',
   'css/stationery.css','js/stationery.js','js/stationery-photos.js','js/stationery-sheets.js',
   'js/stationery-stories.js','js/stationery-catalog.js','assets/stationery/founder-notebook.pdf',
@@ -39,7 +49,9 @@ self.addEventListener('install', event => {
   })());
 });
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('founder-shell-') && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key =>
+    (key.startsWith('founder-shell-') && key !== CACHE) || (key.startsWith('founder-reader-') && key !== READER_CACHE)
+  ).map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', event => {
   const request = event.request;
@@ -58,8 +70,16 @@ self.addEventListener('fetch', event => {
         return (await cache.match(request)) || Response.error();
       }
     }));
+  } else if (url.pathname.startsWith(ROOT.pathname+'assets/reader/')) {
+    event.respondWith(caches.open(READER_CACHE).then(async cache=>{
+      const hit=await cache.match(request);
+      if(hit)return hit;
+      const response=await fetch(request);
+      if(response.ok && response.status===200)await cache.put(request,response.clone()).catch(()=>{});
+      return response;
+    }));
   } else if ((url.pathname.startsWith(ROOT.pathname + 'assets/archive/') && url.pathname.endsWith('.webp')) ||
-      url.pathname===ROOT.pathname+'js/stride.js' || url.pathname===ROOT.pathname+'js/vendor/three-r187.min.js') {
+      url.pathname===ROOT.pathname+'js/stride.js') {
     event.respondWith(caches.open(CACHE).then(async cache => {
       const saved = await cache.match(request);
       if (saved) return saved;

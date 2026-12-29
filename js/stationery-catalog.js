@@ -80,7 +80,7 @@ const stationeryTools = [
     id:'frixion',group:'Письмо',name:'Pilot FriXion',spec:'Термочувствительные чернила',best:'Черновое расписание',
     why:'Время встречи можно стереть трением и вписать новое. Удобно, пока согласуете план дня.',
     risk:'При нагреве запись может исчезнуть. Для важных договорённостей, подписей и архивных страниц возьмите обычные чернила.',
-    url:'https://www.pilotpen.eu/faq/'
+    url:'https://www.pilotpen.de/FriXion-Ball/2258003'
   },
   {
     id:'lumograph',group:'Для схем',name:'STAEDTLER Mars Lumograph 100',spec:'Графитовый карандаш · HB',best:'Наброски от руки',

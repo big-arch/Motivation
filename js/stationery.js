@@ -1,7 +1,7 @@
 'use strict';
 
-function createStationery({esc,icon,card,sectionHead,notebook,byId}) {
-  const tabs={'':'Подбор набора',notebooks:'Блокноты',tools:'Ручки и аксессуары',people:'Кто как пишет',templates:'Шаблоны'};
+function createStationery({esc,icon,card,sectionHead,notebook,byId,planner,calendar,onPlan}) {
+  const tabs=workTabs;
   const sheets=Object.entries(stationerySheets);
   const book=id=>stationeryBooks.find(b=>b.id===id);
   const tool=id=>stationeryTools.find(t=>t.id===id);
@@ -19,11 +19,11 @@ function createStationery({esc,icon,card,sectionHead,notebook,byId}) {
   const home=()=>`<section class="home-section paper-front" aria-labelledby="paper-front-title">
     <img loading="lazy" decoding="async" src="${art('desk')}" width="1540" height="1027" alt="">
     <div><a href="#stationery" class="eyebrow">Канцелярия</a>
-    <h2 id="paper-front-title"><a href="#stationery">Как вести рабочий блокнот</a></h2>
-    <p>Сравните блокноты и ручки, посмотрите, как делают записи предприниматели и писатели, или начните со своей страницы.</p>
-    <div class="paper-actions"><a class="button primary" href="#stationery">Подобрать набор ${icon('arrow')}</a>
-    <a class="text-link" href="#stationery/people">Кто как пишет ${icon('arrow')}</a>
-    <a class="text-link" href="#stationery/templates">Шаблоны ${icon('arrow')}</a></div></div>
+    <h2 id="paper-front-title"><a href="#stationery">Внутри рабочего блокнота</a></h2>
+    <p>Рассмотрите рукописи и рабочие столы. Соберите свой блокнот для печати и перенесите мысли с бумаги в дневник.</p>
+    <div class="paper-actions"><a class="button primary" href="#stationery">Открыть канцелярию ${icon('arrow')}</a>
+    <a class="text-link" href="#stationery/inside">Развороты ${icon('arrow')}</a>
+    <a class="text-link" href="#stationery/workshop">Собрать PDF ${icon('arrow')}</a></div></div>
   </section>`;
   const cover=item=>`<img class="card-art paper-cover" data-paper-photo="${item.id}" src="${art(item.id)}" alt="" loading="lazy" decoding="async">`;
   const figure=item=>{
@@ -51,6 +51,7 @@ function createStationery({esc,icon,card,sectionHead,notebook,byId}) {
       <details class="paper-preview"><summary>Пример записи от редакции ${icon('chevron')}</summary>${sample(item.sheet)}</details>
       <div class="paper-actions">${action(item.sheet)}
       <a class="text-link" href="${link('templates',item.sheet)}">Шаблон и печать ${icon('arrow')}</a></div>
+      ${room.afterStory(item)}
       ${item.link?`<a class="text-link" href="${item.link[1].startsWith('#')?item.link[1]:link(item.link[1])}">${esc(item.link[0])} ${icon('arrow')}</a>`:''}
     </section>`;
   }
@@ -67,7 +68,7 @@ function createStationery({esc,icon,card,sectionHead,notebook,byId}) {
   }
   function picker(id) {
     const k=kit(id);
-    return `<section class="paper-studio" aria-labelledby="kit-heading"><div class="paper-config">
+    return `<section class="paper-studio" id="wr-picker" aria-labelledby="kit-heading"><div class="paper-config">
       <h2 id="kit-heading">Что вы записываете?</h2>
       <div class="paper-options" role="group" aria-labelledby="kit-heading">
         ${stationeryKits.map(c=>`<button type="button" class="chip" data-kit="${c.id}" aria-pressed="${c===k}">${esc(c.label)}</button>`).join('')}
@@ -91,37 +92,30 @@ function createStationery({esc,icon,card,sectionHead,notebook,byId}) {
     return [first,other&&other!==first?other:stationeryBooks.find(x=>x!==first)];
   }
   const selector=(name,items,value,attr)=>`<label class="paper-select"><span>${esc(name)}</span>
-    <select ${attr}>${items.map(([id,label])=>`<option value="${id}" ${value===id?'selected':''}>${esc(label)}</option>`).join('')}</select>${icon('chevron')}</label>`;
+    <select ${attr}>${items.map(([id,label])=>`<option value="${esc(id)}" ${value===id?'selected':''}>${esc(label)}</option>`).join('')}</select>${icon('chevron')}</label>`;
+  const room=createWorkroom({esc,icon,ref,number,selector,notebook,planner,calendar,onPlan,action,link});
   function compareBody(books) {
     const specs=[['Больше подходит',b=>b.best],['Формат',b=>b.size],['Бумага и объём',b=>b.paper],['Разметка',b=>b.layout],['Сильная сторона',b=>b.advantage],['Что учесть',b=>b.limit],['Проба перед покупкой',b=>b.test]];
-    return `<div class="paper-scale" aria-hidden="true">${books.map(b=>`<div><span class="paper-model" data-cover="${b.id}" style="--cover:${b.color};--book-height:${b.height/2.1}%;aspect-ratio:${b.width}/${b.height}"><b>${esc(b.id==='pocket'?'FIELD NOTES':b.id==='date'?'2027':'')}</b></span></div>`).join('')}</div>
-      <p class="paper-caption">Условные обложки в одном масштабе. Реальные цвета и отделка могут отличаться.</p>
+    return `<div class="paper-scale" aria-hidden="true">${books.map(b=>`<div><span class="paper-model" data-cover="${b.id}" style="--cover:${b.color};--book-height:${b.height/2.66}%;aspect-ratio:${b.width}/${b.height}"><b>${esc(b.id==='pocket'?'FIELD NOTES':b.id==='date'?'2027':'')}</b></span></div>`).join('')}</div>
+      <p class="paper-caption">Обложки показаны в одном масштабе. Оттенки условны.</p>
       <table class="paper-table" aria-label="Сравнение характеристик"><thead><tr>${books.map(b=>`<th scope="col">${esc(b.name)}<small>${esc(b.model)}</small></th>`).join('')}</tr></thead>
       <tbody>${specs.map(([name,value])=>`<tr>${books.map(b=>`<td><span>${name}</span>${esc(value(b))}</td>`).join('')}</tr>`).join('')}
-      <tr>${books.map(b=>`<td>${b.source?ref(b.source,'Сайт марки'):'Совет редакции'}</td>`).join('')}</tr></tbody></table>`;
+      <tr>${books.map(b=>`<td>${b.source?ref(b.source,'Сайт марки'):'Совет редакции'}</td>`).join('')}</tr></tbody></table>${room.compareLinks(books)}`;
   }
   function compare(param) {
     const books=pair(param);
     const opts=stationeryBooks.map(b=>[b.id,b.name]);
     return `<section class="paper-compare"><h2>Сравните два блокнота</h2>
-      <p class="paper-sub">Выберите модели. Размеры и комплектацию мы сверили с производителями. Рекомендации по применению даёт редакция.</p>
+      <p class="paper-sub">Смените одну из моделей или выберите её в каталоге. Размеры относятся к указанной версии.</p>
       <div class="paper-selects">${books.map((b,i)=>selector(i?'Второй блокнот':'Первый блокнот',opts,b.id,'data-compare="'+i+'"')).join('')}</div>
       <div aria-live="polite" id="paper-vs">${compareBody(books)}</div>
-      <div class="paper-actions"><a class="button primary" href="#read/paper-fit">Как выбрать формат ${icon('arrow')}</a><a class="text-link" href="#stationery/tools">Выбрать ручку ${icon('arrow')}</a></div></section>`;
+      <div class="paper-actions"><a class="button primary" href="#read/paper-fit">Как выбрать формат ${icon('arrow')}</a><a class="text-link" href="#stationery/tools">Выбрать ручку ${icon('arrow')}</a></div></section>${room.catalog(true,param)}`;
   }
   function tools(selected) {
-    const one=tool(selected);
-    const groups=[['','Все'],['writing','Письмо'],['drawing','Для схем'],['marks','Разметка']];
-    const active=groups.find(([key])=>key===selected);
-    const rows=one?[one]:active?.[0]?stationeryTools.filter(t=>t.group===active[1]):stationeryTools;
-    const drawing=one?.group==='Для схем'||selected==='drawing';
-    return `<section class="paper-tools"><h2>Чем писать, рисовать и отмечать</h2>
-      <p class="paper-sub">Выберите ручку для текста или карандаш для схем. Цвет и закладки добавляйте, если трудно найти решения на странице.</p>
-      <nav aria-label="Виды канцелярии" class="paper-options">${groups.map(([key,name])=>`<a class="chip" href="${link('tools',key)}" ${active?.[0]===key?'aria-current="page"':''}>${name}</a>`).join('')}</nav>
-      <div class="paper-tool-list">${rows.map(p=>`<article><div><span class="kind">${esc(p.best)}</span><h3>${esc(p.name)}</h3><small>${esc(p.spec)}</small></div>
-        <p>${esc(p.why)}</p><div><p>${esc(p.risk)}</p>${ref(p.url,'У производителя')}</div></article>`).join('')}</div>
+    const drawing=tool(selected)?.group==='Для схем'||selected==='drawing';
+    return `${room.catalog(false,selected)}
       <div class="paper-actions">${drawing?action('sketch'):action('paper')}<a class="text-link" href="#read/paper-${drawing?'sketch':'ink'}">${drawing?'Как нарисовать план':'Как провести пробу бумаги'} ${icon('arrow')}</a></div>
-      <section class="home-section">${cards(guides.slice(1,4))}</section></section>`;
+      <section class="home-section">${cards(guides.slice(1,4))}</section>`;
   }
 
   function templates(param) {
@@ -146,22 +140,23 @@ function createStationery({esc,icon,card,sectionHead,notebook,byId}) {
   function page(part='',sub='') {
     const active=Object.hasOwn(tabs,part)?part:'';
     let body;
-    if (active==='notebooks') body=compare(sub);
+    if(active==='kits') body=picker(sub);
+    else if (active==='notebooks') body=compare(sub);
     else if (active==='tools') body=tools(sub);
     else if (active==='people') body=`<section class="paper-people"><h2>Как ведут дневники</h2>
       <p class="paper-sub">У каждого героя свой способ вести записи. В статьях есть ссылки на дневники, книги и рассказы авторов. Примеры и упражнения подготовила редакция FOUNDER.</p>
       ${cards(people)}</section>`;
     else if (active==='templates') body=templates(sub);
-    else body=picker(part==='kits'?sub:'');
-    return `<div class="page-main paper-hub"><header class="paper-head">
-      <h1>Канцелярия</h1><a class="text-link" href="#saved/diary">${icon('write')} Мой дневник ${icon('arrow')}</a></header>
-      <nav class="paper-tabs" aria-label="Канцелярия">${Object.entries(tabs).map(([id,label])=>`<a href="${link(id)}" ${active===id?'aria-current="page"':''}>${label}</a>`).join('')}</nav>
+    else if(!active) body=room.showcase()+picker('')+room.credits();
+    else body=room.body(active,sub);
+    return `<div class="page-main paper-hub" data-paper-part="${active}">${room.nav(active)}
       <div id="paper-content">${body}</div></div>`;
   }
   function search(tokens,normalize) {
     if (!tokens.length) return [];
     const entries=[
       [link(),'Канцелярия','Подбор набора','блокноты тетради ручки для дневника'],
+      ...room.index(),
       ...stationeryBooks.map(b=>[link('notebooks',b.id),'Блокноты',b.name,[b.model,b.size,b.best,b.layout].join(' ')]),
       ...stationeryTools.map(p=>[link('tools',p.id),'Ручки и аксессуары',p.name,[p.spec,p.group,p.best].join(' ')]),
       ...sheets.map(([key,s])=>[link('templates',key),'Шаблоны',s.title,'дневник '+s.tag])
@@ -207,5 +202,5 @@ function createStationery({esc,icon,card,sectionHead,notebook,byId}) {
       updateAddress('templates',id);
     }
   });
-  return {home,cover,figure,afterStory,page,title,search};
+  return {home,cover,figure,afterStory,page,title,search,mount:room.mount,leave:room.leave};
 }

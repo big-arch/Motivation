@@ -15,7 +15,7 @@ function createNotebook(data,{byId,external,onChange,onPlan,studio}) {
   };
   function sourceLink(origin) {
     if (!origin || typeof origin.href!=='string') return '';
-    if (/^#(?:read|audio|library|video|news|stationery\/templates)\//.test(origin.href)) return origin.href;
+    if (/^#(?:read|audio|library|video|news|stationery\/(?:templates|methods))\//.test(origin.href)) return origin.href;
     return external(origin.href);
   }
   function sourceAddress(origin) {
@@ -54,8 +54,9 @@ function createNotebook(data,{byId,external,onChange,onPlan,studio}) {
   }
   function restoreSheet(row) {
     if (row.origin?.format!=='sheet' || !Array.isArray(row.answerRanges)) return null;
-    const id=/^#stationery\/templates\/([a-z]+)$/.exec(row.origin.href)?.[1];
-    const sheet=id&&Object.hasOwn(stationerySheets,id)&&stationerySheets[id];
+    const id=/^#stationery\/(?:templates|methods)\/([a-z]+)$/.exec(row.origin.href)?.[1];
+    const group=row.origin.href?.startsWith('#stationery/methods/')?workMethods.find(m=>m.id===id):null;
+    const sheet=group?.sheet||(id&&Object.hasOwn(stationerySheets,id)&&stationerySheets[id]);
     if (!sheet || sheet.fields.length!==row.answerRanges.length) return null;
     const answers=row.answerRanges.map(span=>Array.isArray(span)&&span.every(Number.isInteger)?row.body.slice(span[0],span[1]):'');
     // If a template ever changes, the original note stays available in the plain text editor.
@@ -96,7 +97,12 @@ function createNotebook(data,{byId,external,onChange,onPlan,studio}) {
     day=dateOf(selectedDay)?selectedDay:'';
     return `<div class="page-main cabinet">${data.header('diary','Мой дневник','Идеи для дела, цитаты из книг и заметки по дням.',
       `<div class="cab-head-actions"><button class="button primary" data-entry-new="note">${icon('plus')} Новая запись</button><a class="button secondary" href="#stationery/templates">${icon('layers')} Шаблоны</a></div>`)}
-      <a class="paper-diary-link" href="#stationery">${icon('write')} <strong>Канцелярия</strong> <span>Блокноты, ручки и приёмы ведения дневника</span> ${icon('arrow')}</a>
+      <nav class="wr-diary-nav" aria-label="Работа с блокнотом">
+        <a href="#stationery/scan">${icon('write')} Текст с фото</a>
+        <a href="#stationery/scan/week">${icon('calendar')} Обзор недели</a>
+        <a href="#stationery/collection">${icon('bookmark')} Моя коллекция</a>
+        <a class="paper-diary-link" href="#stationery"><strong>Канцелярия</strong> ${icon('arrow')}</a>
+      </nav>
       <div class="diary-tools"><label class="cab-search">${icon('search')}<input type="search" id="diary-search" aria-label="Поиск по дневнику" placeholder="Найти мысль, книгу, автора или тег" value="${esc(query)}"></label>
       <div class="diary-filters" aria-label="Тип записи">${[['','Все записи'],...Object.entries(kinds).map(([key,x])=>[key,x.plural])].map(([key,label])=>`<button type="button" data-entry-filter="${key}" aria-pressed="${filter===key}">${label}</button>`).join('')}</div></div>
       <div class="diary-byline"><span role="status" id="diary-count"></span>${day?`<a class="day-chip" href="#saved/diary">${esc(dayLabel(day))} ×</a>`:''}<small>В этом браузере</small></div>
@@ -219,8 +225,9 @@ function createNotebook(data,{byId,external,onChange,onPlan,studio}) {
     else if (d.entryCard!==undefined) {const row=formRow(dialog.querySelector('form'));dialog.close();studio.open({quote:row.body,credit:credit(row)||row.title||'Из моего дневника'});}
   });
   return {view,entries,heading,results,syncVisible,
-    fromSheet(id,sheet) {
-      const origin={format:'sheet',title:sheet.title,author:'Шаблоны FOUNDER',href:'#stationery/templates/'+id};
+    fromScan(body,title,kind='note') { open({body,title,kind,selectedDay:dateKey()}); },
+    fromSheet(id,sheet,method=false) {
+      const origin={format:'sheet',title:sheet.title,author:method?'Методики FOUNDER':'Шаблоны FOUNDER',href:'#stationery/'+(method?'methods/':'templates/')+id};
       open({kind:sheet.kind,title:sheet.title,origin,sheet});
     },
     fromMaterial(origin,body='') {

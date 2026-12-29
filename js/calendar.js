@@ -142,11 +142,11 @@ function createCabinetCalendar(data,notebook) {
     const f=editor.querySelector('form');
     for (const name of ['start','end']) {const field=f.elements[name];field.disabled=f.elements.allDay.checked;field.closest('label').hidden=field.disabled;}
   }
-  function openEvent(id,source) {
+  function openEvent(id,source,suggestion) {
     original=id?records().find(r=>r.id===id && r.source===source):null;
     if (id && (!original || (original.source==='google'&&!original.editable))) return;
     draftId=original?.id||uid();
-    const r=original||{day,endDay:day,allDay:false,start:'09:00',end:'10:00',title:'',description:'',source:'local'};
+    const r=original||{day,endDay:day,allDay:false,start:'09:00',end:'10:00',title:'',description:'',source:'local',...suggestion};
     const optionGoogle=google.connected()||r.source==='google';
     editor.innerHTML=`<form><div class="dialog-head"><h2 id="event-title">${original?'Событие':'Новое событие'}</h2><button type="button" class="icon-btn" data-cal-close aria-label="Закрыть событие">${icon('close')}</button></div>
       <div class="cab-fields"><label class="cab-field"><span>Название события</span><input name="title" value="${esc(r.title)}" maxlength="500" required placeholder="Например, встреча с командой"></label>
@@ -269,5 +269,12 @@ function createCabinetCalendar(data,notebook) {
   document.addEventListener('visibilitychange',refreshWhenVisible);
   window.addEventListener('online',refreshWhenVisible);
   window.setInterval(refreshWhenVisible,90000);
-  return {view,mount,paint};
+  function suggest(title,when,time) {
+    const day=dateOf(when)?when:dateKey();
+    const start=/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)?time:'';
+    const h=start?Number(start.slice(0,2)):9;
+    const end=String((h+1)%24).padStart(2,'0')+':'+(start.slice(3)||'00');
+    openEvent(null,null,{day,endDay:h===23?offset(day,1):day,allDay:!start,start:start||'09:00',end,title:title.slice(0,500)});
+  }
+  return {view,mount,paint,suggest};
 }
