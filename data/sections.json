@@ -3,6 +3,24 @@
   "sections": {
     "stories": [
       {
+        "title": "Cotopaxi: Davis Smith. Two Llamas and a Brand Built to Give Back (2020)",
+        "source": "How I Built This",
+        "published": "2026-12-31T08:10:00Z",
+        "lang": "en",
+        "url": "https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP6352047438.mp3",
+        "label": "Интервью",
+        "summary": "By his mid-thirties, Davis Smith had co-founded two businesses with his cousin: an online pool-table retailer that became a success, and a baby-products company in Brazil that ended painfully for Davis. He returned to the United…"
+      },
+      {
+        "title": "Ariat: Beth Cross. The Consulting Assignment that Launched the World's Biggest Equestrian Brand",
+        "source": "How I Built This",
+        "published": "2026-12-28T08:10:00Z",
+        "lang": "en",
+        "url": "https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP2988351632.mp3",
+        "label": "Интервью",
+        "summary": "In 1990, Beth Cross and her friend Pam Parker were young consultants working on a project for Reebok. Their job was to find sports that hadn't gotten the athletic-shoe treatment yet, and they came back with one nobody at Reebok…"
+      },
+      {
         "title": "Dyson: James Dyson. The Inventor Who Bet Everything on a Better Vacuum (2018)",
         "source": "How I Built This",
         "published": "2026-12-24T05:00:00Z",
@@ -279,7 +297,7 @@
         "lang": "ru",
         "url": "https://www.youtube.com/watch?v=sjEvMZK48d4",
         "label": "Видеоинтервью",
-        "summary": "🚀 Откройте счет с предсказуемыми условиями в Т-Бизнесе — https://l.tbank.ru/osnovateli_ Реклама. АО «ТБАНК», ИНН 7710140679 Лицензия №2673 erid: 2W5zFHqWaXB 🚀 Современные технопарки в Новой Москве…"
+        "summary": "📍Закрытый телеграм-канал Кухня «Основателей» – https://t.me/+KXN1mH_tqIA4NTMy, здесь основатели делятся своим опытом, инструментами и стратегиями ведения бизнеса 📍Основательный вайб-кодинг — канал о…"
       },
       {
         "title": "LIMÉ: от дешёвого масс-маркета к ценам люкса | История",
@@ -364,6 +382,33 @@
       }
     ],
     "museum": [
+      {
+        "title": "В России предлагают выставлять на продажу единственное жильё банкротов — должникам предоставят замену",
+        "source": "RB.RU",
+        "published": "2026-12-29T13:45:00Z",
+        "lang": "ru",
+        "url": "https://rb.ru/news/v-rossii-predlagayut-vystavlyat-na-prodazhu-edinstvennoe-zhilyo-bankrotov-dolzhnikam-predostavyat-zamenu/",
+        "label": "Деловая пресса",
+        "summary": "Правительственная комиссия по законопроектной деятельности 28 декабря одобрила разработанные Минюстом поправки в закон о банкротстве, пишут «Ведомости» со ссылкой на два источника, знакомых с…"
+      },
+      {
+        "title": "Florida Pizza Chain Files for Bankruptcy. Owner Blames a Culprit That’s ‘Killing’ the Industry",
+        "source": "Inc.",
+        "published": "2026-12-26T00:13:02Z",
+        "lang": "en",
+        "url": "https://www.inc.com/kevin-haynes/florida-pizza-chain-files-for-bankruptcy-owner-blames-a-culprit-thats-killing-the-industry/91460437",
+        "label": "Деловая пресса",
+        "summary": "Weeks after opening its third restaurant, Rustic Dough Works sought Chapter 11 protection. Its founder says merchant cash advances were draining $1,500 a day from the business."
+      },
+      {
+        "title": "Китай построил армию человекоподобных роботов, но не знает, чем их занять — половина производителей может обанкротиться",
+        "source": "3DNews",
+        "published": "2026-12-25T21:41:00Z",
+        "lang": "ru",
+        "url": "https://3dnews.ru/1153131/kitay-postroil-armiyu-chelovekopodobnih-robotov-no-ne-znaet-chem-ih-zanyat-polovina-proizvoditeley-moget-obankrotitsya",
+        "label": "Деловая пресса",
+        "summary": "Китай стремительно наращивает производство человекоподобных роботов, однако инвесторы начинают сомневаться в коммерческих перспективах отрасли. Менее 20 % таких машин используются для выполнения…"
+      },
       {
         "title": "Единственного производителя российских принтеров хотят обанкротить",
         "source": "CNews",
@@ -778,6 +823,33 @@
       }
     ],
     "resources": [
+      {
+        "title": "I Built a Company on a False Premise. Here’s How to Catch Yours Sooner.",
+        "source": "Entrepreneur",
+        "published": "2026-12-29T19:00:00Z",
+        "lang": "en",
+        "url": "https://www.entrepreneur.com/building-a-business/i-built-a-company-on-a-false-premise-heres-how-to-catch-yours-sooner",
+        "label": "Практическая статья",
+        "summary": "Founding assumptions rarely collapse in one reveal; they erode slowly, one explainable exception at a time."
+      },
+      {
+        "title": "How to stop being an NPC at work",
+        "source": "Fast Company",
+        "published": "2026-12-26T10:00:00Z",
+        "lang": "en",
+        "url": "https://www.fastcompany.com/91662596/how-to-stop-being-an-npc-at-work",
+        "label": "Практическая статья",
+        "summary": "Do you ever feel stuck on autopilot at work? Like you’re living Groundhog Day and someone somewhere up above is calling the shots? You might be an office NPC. The video game term for a…"
+      },
+      {
+        "title": "How to Turn ChatGPT Into a 10-Person Growth Team for Your One-Person Business (Manager Included)",
+        "source": "Entrepreneur",
+        "published": "2026-12-26T03:00:00Z",
+        "lang": "en",
+        "url": "https://www.entrepreneur.com/building-a-business/how-to-turn-chatgpt-into-a-10-person-growth-team-for-your-one-person-business-manager-included-2",
+        "label": "Практическая статья",
+        "summary": "In 2027, the entrepreneurs who pull ahead won't just delegate work to AI. They'll teach AI to delegate it."
+      },
       {
         "title": "How to Select the Right Sales Tax Software",
         "source": "Inc.",
